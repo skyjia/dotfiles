@@ -5,8 +5,8 @@
 # nodejs/ruby: managed by asdf; brew versions are transitive deps only
 legacy_version_file = yes
 nodejs 26.13.1
-java adoptopenjdk-25.0.5+8.0.LTS
+java adoptopenjdk-25.0.5+100000002.0.LTS
 # For High-performance, long-running tasks
 # ruby truffleruby+graalvm-34.0.1
 # For General development, Rails, scripts
-ruby 4.0.9
+ruby 4.0.10
