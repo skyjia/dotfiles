@@ -1,0 +1,13 @@
+# Bash login shell configuration
+# Loaded for non-login interactive shells (e.g., new terminal tabs)
+
+# Load shared environment if not already loaded
+if [ -z "$_SHELL_ENV_LOADED" ] && [ -f "$HOME/.config/shell/env.sh" ]; then
+    . "$HOME/.config/shell/env.sh"
+    export _SHELL_ENV_LOADED=1
+fi
+
+# Load interactive configuration
+if [ -f "$HOME/.bashrc" ]; then
+    . "$HOME/.bashrc"
+fi

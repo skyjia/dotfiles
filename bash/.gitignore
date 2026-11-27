@@ -1,0 +1,2 @@
+# Bash secure files (tokens, API keys for login shells)
+.bash_profile_secure.sh

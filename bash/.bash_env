@@ -1,0 +1,7 @@
+# Non-interactive bash environment
+# Loaded via BASH_ENV for scripts and AI tools
+# This ensures Homebrew and other tools are available in non-interactive sessions
+
+if [ -f "$HOME/.config/shell/env.sh" ]; then
+    . "$HOME/.config/shell/env.sh"
+fi

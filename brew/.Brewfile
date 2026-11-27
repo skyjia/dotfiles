@@ -75,6 +75,8 @@ brew "gping"
 brew "graphviz"
 # Next generation open source RPC library and framework
 brew "grpc"
+# Agent multiplexer that lives in your terminal
+brew "herdr"
 # Library for communicating with USB and Bluetooth HID devices
 brew "hidapi"
 # User-friendly cURL replacement (command-line HTTP client)
@@ -261,7 +263,7 @@ cask "gm5dna/amateur-radio/sdr-angel", trusted: true
 cask "gm5dna/amateur-radio/sdrconnect"
 # Cross-platform open-source SDR receiver application
 cask "gm5dna/amateur-radio/sdrplusplus"
-# A multi-platform GUI application to effortlessly visualize MIDI activity
+# Multi-platform GUI application to effortlessly visualize MIDI activity
 cask "gbevin/tools/showmidi", trusted: true
 # Desktop GUI for Skillshare CLI
 cask "runkids/tap/skillshare-app", trusted: true

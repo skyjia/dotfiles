@@ -62,7 +62,7 @@ go env -u SOMEKEY        # 清掉测试键，别留残留
 本轮多次因此把"无输出"误读成"无结果"。要判断 cmd 本身，就先单独取它的退出码。
 
 ### 配置该放哪：单一来源优先于"跟随旧例"
-`GOPATH` 在 `02-vars.fish`、`.shared-env.zsh`、`02-vars.nu` 三处各写一遍。若照这个先例把
+`GOPATH` 在 `02-vars.fish`、`shell/.config/shell/env.sh`（bash/zsh 共享）、`02-vars.nu` 三处各写一遍。若照这个先例把
 `GOPROXY` 也抄三遍，既会漂移，又覆盖不到 Dock 启动的编辑器里的 `gopls`。因此选择 Go 自己的
 env 文件（一处、全场景生效），并把它 stow 化——先例本身不合理时不要盲目延续。
 判断依据：这个设置的作用范围是否大于 shell。

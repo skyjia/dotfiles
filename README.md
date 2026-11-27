@@ -23,7 +23,9 @@
 ### Shells
 | Package | Description |
 |---------|-------------|
-| `zsh/` | Zsh with oh-my-zsh, starship prompt, and plugins |
+| `shell/` | POSIX-compatible shared environment (sourced by bash and zsh) |
+| `bash/` | Bash configuration (login, interactive, non-interactive sessions) |
+| `zsh/` | Zsh configuration (sources shared env from `shell/`) |
 | `fish/` | Fish shell configuration with utility functions |
 | `nushell/` | Nushell with autoloaded modules and vendor scripts |
 
@@ -385,8 +387,8 @@ Downloads into the npm cache and runs; nothing is added to the machine or the pr
 ### Ruby gems
 
 Ruby itself is asdf-managed (Homebrew's `ruby` exists only as `asciidoctor`'s dependency).
-`GEM_HOME` is set to `~/.gem` in both `zsh/.shared-env.zsh:71` and
-`fish/conf.d/cocoapods.fish:3`, and `~/.gem/bin` is on `PATH`.
+`GEM_HOME` is set to `~/.gem` in both `shell/.config/shell/env.sh` (for bash/zsh) and
+`fish/conf.d/cocoapods.fish` (for fish), and `~/.gem/bin` is on `PATH`.
 
 **Global**
 
@@ -445,9 +447,9 @@ only `java`, `nodejs` and `ruby` plugins; the Go toolchain here is Homebrew's
 (`go` → `/opt/homebrew/opt/go/libexec/bin/go`), and `brew "go"` is held in `@keep` on
 purpose because it is a user-facing toolchain, not a stray dependency.
 
-`GOPATH=~/Codes/go` is set independently in each shell — `fish/conf.d/02-vars.fish:9`,
-`zsh/.shared-env.zsh:21`, `nushell/autoload/02-vars.nu:6` — so global tool binaries land in
-`~/Codes/go/bin`. (`golang.fish` itself only derives `GOROOT` from `brew --prefix golang`.)
+`GOPATH=~/Codes/go` is set independently in each shell — `fish/conf.d/02-vars.fish`,
+`shell/.config/shell/env.sh` (for bash/zsh), `nushell/autoload/02-vars.nu` — so global tool
+binaries land in `~/Codes/go/bin`. (`golang.fish` itself only derives `GOROOT` from `brew --prefix golang`.)
 
 **Module mirror**: `GOPROXY=https://goproxy.cn,direct` is set in the Go env file, which is
 stowed from `go/Library/Application Support/go/env`. That location is deliberate: unlike a

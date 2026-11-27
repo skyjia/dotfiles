@@ -59,8 +59,10 @@ cd ~/dotfiles && stow zsh        # also: fish, nushell, git, karabiner, yazi, ba
 
 | Package | Contents |
 |---|---|
+| `shell/` | POSIX-compatible shared environment (sourced by bash and zsh) |
+| `bash/` | Bash configuration (login, interactive, non-interactive sessions) |
 | `git/` | Global git configuration and aliases |
-| `zsh/` | Zsh with oh-my-zsh, starship prompt, proxy management, plugins |
+| `zsh/` | Zsh configuration (sources shared env from `shell/`) |
 | `fish/` | Fish shell configuration, `conf.d/` snippets, utility functions |
 | `nushell/` | Nushell with autoloaded modules and `nu_scripts` submodule |
 | `astro-nvim/` | AstroNvim configuration for Neovim |
@@ -209,7 +211,7 @@ shells:
 | Shell | Wiring |
 |---|---|
 | fish | `fish/.config/fish/conf.d/lean.fish` → `ensure_add_to_fish_user_paths` |
-| zsh | `zsh/.shared-env.zsh` (sourced by both `.zshenv` and `.zlogin`) |
+| zsh | `shell/.config/shell/env.sh` (sourced by `.zshenv`) |
 | nushell | `nushell/autoload/13-lean.nu` → `path add` |
 
 Two non-obvious behaviours, both observed on this machine:
@@ -226,8 +228,24 @@ Two non-obvious behaviours, both observed on this machine:
 
 ## Shell Configuration Strategy
 
-- **Multi-shell support**: zsh, fish, and nushell coexist; Fish is the login shell and
-  the justfile shell. Edits must respect each shell's own syntax.
+- **Multi-shell support**: fish is the primary login shell; zsh, bash, and nushell coexist
+  for compatibility with tools (especially AI tools) that default to bash/zsh.
+- **Shared POSIX environment**: `shell/.config/shell/env.sh` contains common environment
+  variables (Homebrew, PATH, locale) in POSIX-compatible syntax, sourced by both bash and
+  zsh. Fish uses equivalent setup in `fish/conf.d/` but with fish syntax.
+- **Session types**:
+  - **Interactive**: Full prompt (starship), aliases, completion systems, key bindings
+  - **Non-interactive**: Environment only (for AI tools, scripts, CI)
+  - Bash: `.bash_env` for non-interactive; set `BASH_ENV="$HOME/.bash_env"` to enable
+  - Zsh: `.zshenv` always loaded (both session types), no additional config needed
+- **AI tool integration**: `BASH_ENV` is automatically set in fish, zsh, bash, and launchd
+  (for GUI apps). Non-interactive bash sessions automatically load the shared environment.
+  Zsh works out of the box. See `SHELL_GUIDE.md` for details.
+- **Sensitive variables**: Tokens and API keys go in `*.secure.*` files (gitignored):
+  - `shell/.config/shell/env.secure.sh` — shared by bash and zsh
+  - `fish/conf.d/*.secure.fish` — fish-specific
+  - `zsh/.zprofile_secure.sh` — zsh login shells only
+  - `bash/.bash_profile_secure.sh` — bash login shells only
 - **Terminal detection**: `fish/conf.d/14-terminal-hijack.fish` and `.zshrc` switch on
   `$TERM_PROGRAM`. The branches are an allowlist that suppresses an "Unknown Terminal"
   message — a branch whose body is a no-op is still load-bearing.

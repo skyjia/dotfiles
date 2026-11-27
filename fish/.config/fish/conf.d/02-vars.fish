@@ -13,3 +13,6 @@ set -gx DOTNET_ROOT $HOME/.dotnet
 
 # GPG
 set -gx GPG_TTY (tty)
+
+# Bash non-interactive environment (for AI tools)
+set -gx BASH_ENV $HOME/.bash_env

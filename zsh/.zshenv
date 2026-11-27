@@ -1,5 +1,9 @@
-# echo "loading .zshenv"
-# echo "loading .zshenv" >> ~/dotfiles/logs/zsh.log
-
 # Set up the Zsh environment
-[[ -r ${HOME}/.shared-env.zsh ]] && source ${HOME}/.shared-env.zsh
+# Load POSIX-compatible shared environment (also used by bash)
+[[ -r ${HOME}/.config/shell/env.sh ]] && source ${HOME}/.config/shell/env.sh
+
+# Mark shared env as loaded to avoid duplicate loading
+export _SHELL_ENV_LOADED=1
+
+# Ensure BASH_ENV is set for any bash sub-shells (for AI tools)
+export BASH_ENV="$HOME/.bash_env"
