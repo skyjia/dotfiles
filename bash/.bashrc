@@ -42,23 +42,18 @@ alias la='ls -A'
 # Increase open file limit
 ulimit -S -n 2048
 
-# Bash completion
+# Bash completion (optimized)
 if ! shopt -oq posix; then
     if [ -f /usr/share/bash-completion/bash_completion ]; then
         . /usr/share/bash-completion/bash_completion
     elif [ -f /etc/bash_completion ]; then
         . /etc/bash_completion
-    fi
-fi
-
-# Homebrew bash completion
-if [ -n "$HOMEBREW_PREFIX" ]; then
-    if [ -r "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" ]; then
-        . "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
-    else
-        for_completions=$(brew --prefix)/share/bash-completion/bash_completion
-        if [ -r "$for_completions" ]; then
-            . "$for_completions"
+    elif [ -n "$HOMEBREW_PREFIX" ]; then
+        # Use cached HOMEBREW_PREFIX instead of calling brew --prefix
+        _bash_completion="$HOMEBREW_PREFIX/share/bash-completion/bash_completion"
+        if [ -r "$_bash_completion" ]; then
+            . "$_bash_completion"
         fi
+        unset _bash_completion
     fi
 fi

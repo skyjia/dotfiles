@@ -42,16 +42,16 @@ lg()
     fi
 }
 
-# GPG
-GPG_TTY=$(tty)
-export GPG_TTY
+# GPG (only for interactive sessions with TTY)
+if [ -t 0 ]; then
+    GPG_TTY=$(tty)
+    export GPG_TTY
+fi
 
-# Change default editor to vim
-export VISUAL="nvim"
-export EDITOR="$VISUAL"
+# ----- Network Proxy (lazy-loaded) -----
+# Proxy functions are defined here, but proxy detection is deferred until first use
 
-# ----- Network Proxy BEGIN -----
-get_sys_proxy() {
+_lazy_load_proxy() {
     # Cache scutil --proxy output for 10 seconds to avoid frequent calls
     local now
     now=$(date +%s)
@@ -62,28 +62,28 @@ get_sys_proxy() {
     echo "$SCUTIL_PROXY_CACHE"
 }
 
-get_sys_proxy_value() {
+_get_sys_proxy_value() {
     local key="$1"
-    get_sys_proxy | awk -v k="$key" '$1 == k {print $3}'
+    _lazy_load_proxy | awk -v k="$key" '$1 == k {print $3}'
 }
 
-get_sys_proxy_list() {
+_get_sys_proxy_list() {
     local key="$1"
-    get_sys_proxy | awk "/$key/"'{flag=1;next}/}/{flag=0}flag' | awk '{print $3}' | paste -sd ',' -
+    _lazy_load_proxy | awk "/$key/"'{flag=1;next}/}/{flag=0}flag' | awk '{print $3}' | paste -sd ',' -
 }
 
-is_sys_proxy_enabled() {
-    [[ "$(get_sys_proxy_value HTTPEnable)" == "1" ]]
+_is_sys_proxy_enabled() {
+    [[ "$(_get_sys_proxy_value HTTPEnable)" == "1" ]]
 }
 
 set_proxy() {
     local http_proxy_addr https_proxy_addr socks_proxy_addr socks_proxy_port no_proxy_addr
 
-    http_proxy_addr="http://$(get_sys_proxy_value HTTPProxy):$(get_sys_proxy_value HTTPPort)"
-    https_proxy_addr="http://$(get_sys_proxy_value HTTPSProxy):$(get_sys_proxy_value HTTPSPort)"
-    socks_proxy_addr="$(get_sys_proxy_value SOCKSProxy)"
-    socks_proxy_port="$(get_sys_proxy_value SOCKSPort)"
-    no_proxy_addr="$(get_sys_proxy_list ExceptionsList)"
+    http_proxy_addr="http://$(_get_sys_proxy_value HTTPProxy):$(_get_sys_proxy_value HTTPPort)"
+    https_proxy_addr="http://$(_get_sys_proxy_value HTTPSProxy):$(_get_sys_proxy_value HTTPSPort)"
+    socks_proxy_addr="$(_get_sys_proxy_value SOCKSProxy)"
+    socks_proxy_port="$(_get_sys_proxy_value SOCKSPort)"
+    no_proxy_addr="$(_get_sys_proxy_list ExceptionsList)"
 
     export NO_PROXY=$no_proxy_addr
     export no_proxy=$no_proxy_addr
@@ -108,7 +108,7 @@ unset_proxy() {
 }
 
 ensure_enable_proxy() {
-    if is_sys_proxy_enabled; then
+    if _is_sys_proxy_enabled; then
         set_proxy
     else
         echo "System proxy is not enabled."
@@ -125,8 +125,6 @@ toggle_proxy() {
         unset_proxy
     fi
 }
-
-ensure_enable_proxy
 
 alias tp="toggle_proxy"
 alias tpe="ensure_enable_proxy"
@@ -148,28 +146,20 @@ eval "$(zoxide init zsh)"
 # https://github.com/nvbn/thefuck#manual-installation
 eval $(thefuck --alias)
 
-# Added by Obsidian
-export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
-
-# Added by CodeBuddy - shell command
-export PATH="$PATH:$HOME/.codebuddy/bin"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:$HOME/.lmstudio/bin"
-# End of LM Studio CLI section
-
-# Added by Atopile CLI
-. "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env"
-
-
 # fzf (installed via Homebrew)
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-# The following lines have been added by Docker Desktop to enable Docker LI completions.
-fpath=(~/.docker/completions $fpath)
+# Zsh completion system (optimized with caching)
 autoload -Uz compinit
-compinit
-# # End of Docker CLI completions
+# Rebuild cache once per day (86400 seconds)
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+    compinit
+else
+    compinit -C
+fi
+
+# Docker CLI completions
+fpath=(~/.docker/completions $fpath)
 
 # FIXME: this is too slow.
 # # >>> conda initialize >>>

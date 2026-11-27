@@ -30,30 +30,32 @@ export PATH="$GOPATH/bin:$PATH"
 export DOTNET_ROOT="$HOME/.dotnet"
 export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$PATH"
 
-# OpenSSL 4.0 (Homebrew)
+# Homebrew tools (cached prefix to avoid multiple subprocess calls)
 if command -v brew >/dev/null 2>&1; then
-    _brew_openssl=$(brew --prefix openssl@4)
+    _brew_prefix="$(brew --prefix)"
+
+    # OpenSSL 4.0
+    _brew_openssl="$_brew_prefix/opt/openssl@4"
     if [ -d "$_brew_openssl" ]; then
         export PATH="$_brew_openssl/bin:$PATH"
         export LDFLAGS="-L$_brew_openssl/lib $LDFLAGS"
         export CPPFLAGS="-I$_brew_openssl/include $CPPFLAGS"
         export PKG_CONFIG_PATH="$_brew_openssl/lib/pkgconfig:$PKG_CONFIG_PATH"
     fi
-    unset _brew_openssl
 
-    # curl (via Homebrew)
-    _brew_curl=$(brew --prefix curl)
+    # curl
+    _brew_curl="$_brew_prefix/opt/curl"
     if [ -d "$_brew_curl" ]; then
         export PATH="$_brew_curl/bin:$PATH"
     fi
-    unset _brew_curl
 
-    # PostgreSQL 18 (Homebrew)
-    _brew_pgsql=$(brew --prefix postgresql@18)
+    # PostgreSQL 18
+    _brew_pgsql="$_brew_prefix/opt/postgresql@18"
     if [ -d "$_brew_pgsql" ]; then
         export PATH="$_brew_pgsql/bin:$PATH"
     fi
-    unset _brew_pgsql
+
+    unset _brew_prefix _brew_openssl _brew_curl _brew_pgsql
 fi
 
 # Android SDK
@@ -76,6 +78,31 @@ export RUSTUP_UPDATE_ROOT="https://rsproxy.cn/rustup"
 
 # Lean (elan)
 export PATH="$PATH:$HOME/.elan/bin"
+
+# LM Studio CLI
+export PATH="$PATH:$HOME/.lmstudio/bin"
+
+# CodeBuddy CLI
+export PATH="$PATH:$HOME/.codebuddy/bin"
+
+# Obsidian CLI
+export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
+
+# Atopile CLI
+if [ -f "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env" ]; then
+    . "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env"
+fi
+
+# asdf Java (set JAVA_HOME)
+if [ -f "$HOME/.asdf/plugins/java/set-java-home.bash" ]; then
+    . "$HOME/.asdf/plugins/java/set-java-home.bash"
+elif [ -f "$HOME/.asdf/plugins/java/set-java-home.zsh" ]; then
+    . "$HOME/.asdf/plugins/java/set-java-home.zsh"
+fi
+
+# Editor
+export VISUAL="nvim"
+export EDITOR="$VISUAL"
 
 # Load secure environment variables (tokens, API keys, etc.)
 if [ -f "${HOME}/.config/shell/env.secure.sh" ]; then

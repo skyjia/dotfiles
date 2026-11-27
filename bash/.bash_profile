@@ -4,19 +4,7 @@
 # Load shared environment (POSIX-compatible)
 if [ -f "$HOME/.config/shell/env.sh" ]; then
     . "$HOME/.config/shell/env.sh"
-fi
-
-# asdf Java (bash version)
-if [ -f "$HOME/.asdf/plugins/java/set-java-home.bash" ]; then
-    . "$HOME/.asdf/plugins/java/set-java-home.bash"
-fi
-
-# LM Studio CLI (lms)
-export PATH="$PATH:$HOME/.lmstudio/bin"
-
-# Atopile CLI
-if [ -f "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env" ]; then
-    . "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env"
+    export _SHELL_ENV_LOADED=1
 fi
 
 # Secure profile (tokens, API keys for login shells)
