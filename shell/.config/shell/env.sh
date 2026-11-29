@@ -88,6 +88,9 @@ export PATH="$PATH:$HOME/.codebuddy/bin"
 # Obsidian CLI
 export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 
+# CodeBuddy CN - shell command
+export PATH="$HOME/.codebuddy/bin:$PATH"
+
 # Atopile CLI
 if [ -f "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env" ]; then
     . "$HOME/Library/Application Support/Code/User/globalStorage/atopile.atopile/uv/env"

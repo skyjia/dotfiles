@@ -5,6 +5,7 @@ tap "farion1231/ccswitch", trusted: true
 tap "gbevin/tools", trusted: true
 tap "gm5dna/amateur-radio", trusted: true
 tap "runkids/tap"
+tap "tencent-codebuddy/tap", "https://github.com/Tencent-CodeBuddy/homebrew-tap"
 # Universal Command-Line Interface for Alibaba Cloud
 brew "aliyun-cli"
 # Arduino command-line interface
@@ -197,6 +198,8 @@ brew "zsh"
 brew "espressif/eim/eim"
 # Multi-platform command-line tool to monitor and receive MIDI messages
 brew "gbevin/tools/receivemidi", trusted: true
+# AI-powered coding assistant for terminal, IDE, and GitHub
+brew "tencent-codebuddy/tap/codebuddy-code", trusted: true
 # Compact TeX distribution as alternative to the full TeX Live / MacTeX
 cask "basictex"
 # 3D model editor for boxy models and pixel art textures

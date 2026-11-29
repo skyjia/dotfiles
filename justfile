@@ -149,8 +149,8 @@ prune-embedded:
     echo "   pio pkg uninstall -g -p <spec>  # retire a platform; then its packages become prunable"
 
 
-# Update dws, bailian, claude, and skillshare CLI tools
-update-ai: update-dws update-bailian update-claude update-skillshare
+# Update dws, bailian, claude, codebuddy, and skillshare CLI tools
+update-ai: update-dws update-bailian update-claude update-codebuddy update-skillshare
 
 # Wash macOS provenance attributes from the project root
 wash-macos-provenance:
@@ -382,6 +382,12 @@ update-bailian:
 update-skillshare:
     # Update Skillshare CLI
     skillshare upgrade --force
+    @echo
+
+# Update CodeBuddy CLI
+update-codebuddy:
+    # Update CodeBuddy CLI
+    codebuddy update
     @echo
 
 # Clean package manager caches using each tool's native command.
