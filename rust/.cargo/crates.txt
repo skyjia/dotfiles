@@ -2,8 +2,8 @@
 # Install with: just install-cargo-crates
 #
 # One package name per line. Lines starting with # are comments.
-# `cargo install` fetches the latest compatible version from the
-# configured registry (rsproxy-sparse by default).
+# `cargo binstall` fetches pre-built binaries when available, falling back
+# to `cargo install` (source compilation) otherwise.
 
 cargo-binutils
 cargo-cache
@@ -16,3 +16,5 @@ cargo-update
 just-lsp
 wasm-pack
 wasmtime-cli
+rustnet-monitor
+ast-grep

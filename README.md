@@ -189,7 +189,7 @@ just update-ai          # Update dws, bailian, claude, and skillshare CLI tools
 ### Cargo Package Management
 
 ```bash
-just install-cargo-crates    # Install all cargo packages from crates.txt (new machine setup)
+just cargo-install-crates    # Install all cargo packages from crates.txt (new machine setup)
 just cargo-install <pkg>     # Install a single cargo package and sync to crates.txt
 ```
 
@@ -206,7 +206,7 @@ surprises you can create here:
 
 1. **Re-dump after every Homebrew change.** `brew/.Brewfile` is the source of truth and
    `just update-brew` runs `brew bundle --global`, which *reinstalls* anything listed
-   there. Uninstall without `just dump-brew`, and the next update brings it straight back.
+   there. Uninstall without `just brew-dump`, and the next update brings it straight back.
 2. **asdf and uv own the language runtimes; Homebrew's copies are dependencies only.**
    In a login fish, asdf shims are prepended so bare commands are correct. In GUI-spawned
    shells (VSCode tasks, Claude Code, launchd) `/opt/homebrew/bin` comes first, and a bare
@@ -241,11 +241,11 @@ Homebrew is **global-only**. There is no project scope: it installs into
 
 | Action | Command |
 | --- | --- |
-| Add a formula | `brew install <f>` then `just dump-brew` |
-| Add a cask | `brew install --cask <c>` then `just dump-brew` |
+| Add a formula | `brew install <f>` then `just brew-dump` |
+| Add a cask | `brew install --cask <c>` then `just brew-dump` |
 | Upgrade everything | `just update-brew` |
 | What is outdated | `brew outdated` — this, not `--greedy` (see below) |
-| Remove | `brew uninstall <f>` then `just dump-brew` |
+| Remove | `brew uninstall <f>` then `just brew-dump` |
 | Remove a cask | `brew uninstall --cask <c>` then check for leftovers (see below) |
 | Reclaim deps + cache | `just brew-cleanup` |
 | Audit | `brew doctor`; `brew leaves`; `brew uses --installed <f>` |
@@ -267,7 +267,7 @@ pkg + kernel/system extension + LaunchDaemon and its upgrade needs `sudo`, which
 prompt without a TTY. The run stops half-way: services get booted out while files and
 receipts stay on the old version. Do those in a real terminal.
 
-**`@keep`** — `just dump-brew` prunes to `brew leaves` (installed *and* not a dependency
+**`@keep`** — `just brew-dump` prunes to `brew leaves` (installed *and* not a dependency
 of anything installed), so Homebrew never records its own dependency tree as intent.
 Packages you want kept even though they are currently someone's dependency belong in the
 `@keep` block at the end of `brew/.Brewfile`. That block is the only hand-edited part of
@@ -346,16 +346,16 @@ cat ~/dotfiles/asdf/.default-npm-packages   # typescript, eslint, bailian-cli
 
 | Action | Command |
 | --- | --- |
-| Add a global tool | add a line to `asdf/.default-npm-packages`, then `just sync-npm-defaults` |
+| Add a global tool | add a line to `asdf/.default-npm-packages`, then `just npm-sync-defaults` |
 | Remove a global tool | `with-asdf-node npm uninstall -g <p>` **and** delete its line |
-| Upgrade global tools | `just update-npm` |
-| What is outdated | `just check-npm-outdated` |
+| Upgrade global tools | `just npm-update` |
+| What is outdated | `just npm-check-outdated` |
 | What is installed | `just npm-list` |
 
 Two traps here, both verified on this machine:
 
 - `asdf-nodejs` reads `.default-npm-packages` **only when installing a Node version**. Editing
-  the file alone does nothing to the active Node — that gap is what `just sync-npm-defaults`
+  the file alone does nothing to the active Node — that gap is what `just npm-sync-defaults`
   exists to close.
 - Every global npm command must go through `with-asdf-node`. Homebrew may ship the *same*
   Node version number, and its `npm` resolves `global root` to `/opt/homebrew`; without
@@ -428,8 +428,8 @@ npm file). Consequences worth knowing:
 | Action | Command |
 | --- | --- |
 | Install and record | `just cargo-install <crate>` (appends to `rust/.cargo/crates.txt`) |
-| Install everything | `just install-cargo-crates` (new machine) |
-| Upgrade | `just update-rust` → `cargo install-update -a` |
+| Install everything | `just cargo-install-crates` (new machine) |
+| Upgrade | `just rust-update` → `cargo install-update -a` |
 | Remove | `cargo uninstall <crate>` and delete its line from `crates.txt` |
 
 **Project — libraries**: declared in `Cargo.toml`, `cargo add <crate>`, `cargo update`,
