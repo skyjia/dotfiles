@@ -1,3 +1,3 @@
 # Added by LM Studio CLI (lms)
-set -gx PATH $PATH $HOME/.lmstudio/bin
+ensure_add_to_fish_user_paths "$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
