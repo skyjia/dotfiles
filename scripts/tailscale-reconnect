@@ -1,0 +1,18 @@
+#!/usr/bin/env fish
+# tailscale-reconnect — Automatically reconnect Tailscale
+
+/usr/local/bin/tailscale down
+sleep 1
+/usr/local/bin/tailscale up
+
+# Wait for the tunnel to recover, up to 15 seconds
+set -l waited 0
+while test $waited -lt 15
+    if /usr/local/bin/tailscale status 2>/dev/null | grep -q "100\."
+        echo "✅ Tailscale has reconnected"
+        exit 0
+    end
+    sleep 1
+    set waited (math $waited + 1)
+end
+echo "⚠️  Status not confirmed after reconnection, please check manually with tailscale status"

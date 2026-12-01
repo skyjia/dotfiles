@@ -2,12 +2,6 @@
 # Sourced by bash and zsh (both interactive and non-interactive sessions)
 # This file contains no sensitive information.
 
-# Prevent duplicate loading
-if [ -n "$_SHELL_ENV_LOADED" ]; then
-    return 2>/dev/null || exit 0
-fi
-export _SHELL_ENV_LOADED=1
-
 # Add path to PATH with deduplication
 # Usage: _add_to_path "/path/to/dir" [prepend|append]
 _add_to_path() {
@@ -41,6 +35,7 @@ export HOMEBREW_FORCE_BREWED_CURL=1
 # User local bins
 _add_to_path "$HOME/bin"
 _add_to_path "$HOME/.local/bin"
+_add_to_path "$HOME/.local/scripts"
 
 # Cargo
 if [ -f "$HOME/.cargo/env" ]; then

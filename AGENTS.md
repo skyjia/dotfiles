@@ -60,6 +60,7 @@ cd ~/dotfiles && stow zsh        # also: fish, nushell, git, karabiner, yazi, ba
 | Package | Contents |
 |---|---|
 | `shell/` | POSIX-compatible shared environment (sourced by bash and zsh) |
+| `scripts/` | Utility scripts stowed to `~/.local/scripts` (added to PATH) |
 | `bash/` | Bash configuration (login, interactive, non-interactive sessions) |
 | `git/` | Global git configuration and aliases |
 | `zsh/` | Zsh configuration (sources shared env from `shell/`) |
@@ -87,6 +88,25 @@ cd ~/dotfiles && stow zsh        # also: fish, nushell, git, karabiner, yazi, ba
 | `odbc/` | ODBC database configuration (DuckDB driver DSN) |
 | `wget/` | wget configuration |
 | `ruby/` | Ruby configuration |
+
+### Scripts Package
+
+The `scripts/` package contains utility scripts (fish, bash, zsh) that are stowed to
+`~/.local/scripts` (not `$HOME`). This directory is added to `$PATH` by both
+`shell/.config/shell/env.sh` (bash/zsh) and `fish/.config/fish/conf.d/03-user-local-paths.fish`.
+
+Scripts are organized flat in `scripts/` (no subdirectories) and linked directly to
+`~/.local/scripts/`. Use clear, descriptive names. Example:
+
+```bash
+# Add a new script
+echo '#!/usr/bin/env fish\necho "Hello"' > scripts/my-script
+chmod +x scripts/my-script
+stow -t ~/.local/scripts scripts
+
+# Now callable from anywhere
+my-script
+```
 
 Non-stowable working directory:
 - `logs/` — debug log output (not a stow package)
