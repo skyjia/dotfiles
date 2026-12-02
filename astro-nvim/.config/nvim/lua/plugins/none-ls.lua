@@ -1,6 +1,5 @@
-if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
 -- Customize None-ls sources
+-- This file is the central place to add custom linters/formatters.
 
 ---@type LazySpec
 return {
@@ -16,8 +15,9 @@ return {
     -- Only insert new sources, do not replace the existing ones
     -- (If you wish to replace, use `opts.sources = {}` instead of the `list_insert_unique` function)
     opts.sources = require("astrocore").list_insert_unique(opts.sources, {
-      -- Set a formatter
-      -- null_ls.builtins.formatting.stylua,
+      -- Lua formatting is already covered by lua-language-server; add sources not in the
+      -- AstroNvim defaults here, e.g.:
+      -- null_ls.builtins.formatting.shfmt,
       -- null_ls.builtins.formatting.prettier,
     })
   end,

@@ -44,9 +44,12 @@ return {
   },
   -- disable colorscheme setting
   { "AstroNvim/astroui", opts = { colorscheme = false } },
-  -- disable treesitter highlighting
+  -- disable treesitter highlighting (handled by AstroCore in AstroNvim v7)
   {
-    "nvim-treesitter/nvim-treesitter",
-    opts = { highlight = { enable = false } },
+    "AstroNvim/astrocore",
+    ---@type AstroCoreOpts
+    opts = {
+      treesitter = { highlight = false },
+    },
   },
 }
