@@ -18,6 +18,14 @@ return {
 
   -- == Examples of Overriding Plugins ==
 
+  -- Configure aerial.nvim to avoid treesitter backend issues with Neovim 0.12
+  {
+    "stevearc/aerial.nvim",
+    opts = {
+      backends = { "lsp", "man" }, -- Disable treesitter backend due to Neovim 0.12 compatibility issues
+    },
+  },
+
   -- customize dashboard options
   {
     "folke/snacks.nvim",

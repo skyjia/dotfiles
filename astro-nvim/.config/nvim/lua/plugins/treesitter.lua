@@ -5,6 +5,8 @@
 ---@type LazySpec
 return {
   "nvim-treesitter/nvim-treesitter",
+  -- Pin to commit before Neovim 0.12 support was dropped (2026-03-23)
+  commit = "42fc28ba",
   opts = {
     ensure_installed = {
       "lua",
