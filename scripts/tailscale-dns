@@ -1,0 +1,75 @@
+#!/usr/bin/env fish
+# tailscale-dns — Control the "Use Tailscale DNS settings" option
+#
+# Usage:
+#   tailscale-dns          Toggle the option
+#   tailscale-dns on       Enable (use Tailscale DNS)
+#   tailscale-dns off      Disable (keep system DNS)
+#   tailscale-dns status   Show current state
+#
+# The menu-bar option maps to the CorpDNS preference; readable via
+# `tailscale debug prefs`, writable via `tailscale set --accept-dns`.
+
+# Global so functions defined in this script can see it (script-local vars
+# are not visible inside function bodies).
+set -g tailscale_bin /usr/local/bin/tailscale
+test -x $tailscale_bin
+or set tailscale_bin (command -v tailscale 2>/dev/null)
+
+if test -z "$tailscale_bin"
+    echo "tailscale CLI not found" >&2
+    exit 1
+end
+
+function dns_state --description "Print on/off/unknown for the CorpDNS preference"
+    set -l prefs ($tailscale_bin debug prefs 2>/dev/null)
+    if test -z "$prefs"
+        echo unknown
+        return 1
+    end
+    if string match -r '"CorpDNS":\s*true' -- "$prefs" >/dev/null
+        echo on
+    else
+        echo off
+    end
+end
+
+function dns_set --description "Set the option: on|off"
+    set -l state $argv[1]
+    set -l flag true
+    test "$state" = off
+    and set flag false
+
+    if not $tailscale_bin set --accept-dns=$flag 2>&1
+        echo "failed to apply (is the Tailscale app running?)" >&2
+        return 1
+    end
+    echo "Use Tailscale DNS settings: $state"
+end
+
+set -l arg (string lower -- "$argv[1]")
+
+switch "$arg"
+    case on true
+        dns_set on
+    case off false
+        dns_set off
+    case status
+        echo "Use Tailscale DNS settings: $(dns_state)"
+    case toggle ""
+        set -l current (dns_state)
+        if test "$current" = unknown
+            echo "cannot read current state (is the Tailscale app running?)" >&2
+            exit 1
+        end
+        if test "$current" = on
+            dns_set off
+        else
+            dns_set on
+        end
+    case help -h --help
+        echo "usage: tailscale-dns [on|off|toggle|status]"
+    case \*
+        echo "unknown argument: $arg (try: on|off|toggle|status)" >&2
+        exit 1
+end
