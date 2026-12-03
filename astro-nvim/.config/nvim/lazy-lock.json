@@ -1,7 +1,7 @@
 {
   "AstroNvim": { "branch": "main", "commit": "a6aca91632fb745fde46cf29e1a5c13ee4596146" },
   "LuaSnip": { "branch": "master", "commit": "642b0c595e11608b4c18219e93b88d7637af27bc" },
-  "aerial.nvim": { "branch": "master", "commit": "ac583c330f95bc9731c7cdf71123c0f76d1b0385" },
+  "aerial.nvim": { "branch": "master", "commit": "fcc00b2bea7e831899087b7ba7cca073bcfe29cb" },
   "astrocommunity": { "branch": "main", "commit": "a7f6b7d6c8d12b783484e9988ec1718affccfdff" },
   "astrocore": { "branch": "main", "commit": "2abe3f57da6de8514a2cdc8612db097c450a7c1e" },
   "astrolsp": { "branch": "main", "commit": "3076ba9bbdde354bfcd085e55c0b41d4ac75b0a4" },
@@ -57,7 +57,7 @@
   "presence.nvim": { "branch": "main", "commit": "87c857a56b7703f976d3a5ef15967d80508df6e6" },
   "resession.nvim": { "branch": "master", "commit": "cc819b0489938d03e4f3532a583354f0287c015b" },
   "rustaceanvim": { "branch": "master", "commit": "b7ca983c6ec88c94cf25e5deaad96df9a68b9a98" },
-  "schemastore.nvim": { "branch": "main", "commit": "89651de601ff7f62f61184fe87adbb7a15fbe39f" },
+  "schemastore.nvim": { "branch": "main", "commit": "2f2e148685edd0ad9045b652ae0ce6a94bc94a4a" },
   "smart-splits.nvim": { "branch": "master", "commit": "5fd4fe53c2df2009e689f61511e3c474a9eccbaf" },
   "snacks.nvim": { "branch": "main", "commit": "e6fd58c82f2f3fcddd3fe81703d47d6d48fc7b9f" },
   "sqls.nvim": { "branch": "main", "commit": "eaecd949e082b96e66533034adde60828c828990" },
