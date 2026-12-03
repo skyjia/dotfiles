@@ -27,7 +27,7 @@ just update-shells           # fisher update (fish plugins)
 just update-apps             # mas outdated (App Store apps)
 just update-editors          # nvim (AstroUpdate + MasonUpdate), vscode, yazi
 just update-dev              # R packages, asdf plugins, rust toolchain
-just update-ai               # dws, bailian, claude, skillshare CLI tools
+just update-ai               # dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, pi CLI tools
 
 just audit-embedded          # ESP toolchain status, read-only (eim + pio official commands)
 just prune-embedded          # Same report + prints the eim/pio commands to run by hand

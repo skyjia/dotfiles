@@ -35,9 +35,9 @@ update-editors: update-nvim update-vscode update-yazi
 [group('orchestration')]
 update-dev: update-r-packages update-asdf rust-update
 
-# Update dws, bailian, claude, codebuddy, and skillshare CLI tools
+# Update dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, and pi CLI tools
 [group('orchestration')]
-update-ai: update-dws update-bailian update-claude update-codebuddy update-skillshare
+update-ai: update-dws update-bailian update-claude update-codebuddy update-skillshare update-grok update-praisonai update-hermes update-pi
 
 
 # -- Git --
@@ -432,6 +432,34 @@ update-skillshare:
 update-codebuddy:
     # Update CodeBuddy CLI
     codebuddy update
+    @echo
+
+# Update Grok Build CLI (native updater; also self-downloads in the background, applied on restart)
+[group('ai')]
+update-grok:
+    # Update Grok Build CLI
+    grok update
+    @echo
+
+# Update PraisonAI CLI (delegates internally to uv/pipx/pip depending on install channel)
+[group('ai')]
+update-praisonai:
+    # Update PraisonAI CLI
+    praisonai upgrade
+    @echo
+
+# Update Hermes Agent (snapshots config, pulls update, validates syntax with rollback)
+[group('ai')]
+update-hermes:
+    # Update Hermes Agent
+    hermes update
+    @echo
+
+# Update pi CLI, extensions, and model catalogs
+[group('ai')]
+update-pi:
+    # Update pi CLI (self + extensions + catalogs)
+    pi update --all
     @echo
 
 
