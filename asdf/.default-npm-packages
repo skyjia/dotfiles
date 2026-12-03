@@ -1,5 +1,6 @@
 # Package managers & build tools
 typescript
+pnpm
 eslint
 @biomejs/biome
 
