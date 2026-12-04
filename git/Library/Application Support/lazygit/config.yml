@@ -1,0 +1,18 @@
+# Managed by the git/ stow package -> ~/Library/Application Support/lazygit/
+# (lazygit is a Go program; os.UserConfigDir() on macOS is fixed to that path)
+
+git:
+  diffRenderers:
+    - type: stdinFilter
+      name: delta
+      colorArg: always
+      # lazygit-edit:// links are intercepted by lazygit itself: clicking an
+      # underlined line number opens os.editAtLine. Terminal-agnostic, so it
+      # works in ghostty/iterm/warp alike. delta's --navigate does not work
+      # inside lazygit and is intentionally not used here.
+      command: "delta --{{colorScheme}} --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format=lazygit-edit://{path}:{line}"
+
+os:
+  edit: "nvim -- {{filename}}"
+  editAtLine: "nvim +{{line}} -- {{filename}}"
+  editInTerminal: true
