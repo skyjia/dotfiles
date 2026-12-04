@@ -18,28 +18,8 @@ overlaps it; keep both in sync when a maintenance rule changes.
 
 **Never use plain bash/sh.** The justfile is configured to use `fish` shell.
 
-```bash
-just all                     # Update everything (dotfiles, brew, shells, apps, editors, dev, AI)
-
-just update-dotfiles         # Pull latest and update git submodules
-just update-brew             # brew bundle --global, then upgrade, then cleanup
-just update-shells           # fisher update (fish plugins)
-just update-apps             # mas outdated (App Store apps)
-just update-editors          # nvim (AstroUpdate + MasonUpdate), vscode, yazi
-just update-dev              # R packages, asdf plugins, rust toolchain
-just update-ai               # dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, pi CLI tools
-
-just audit-embedded          # ESP toolchain status, read-only (eim + pio official commands)
-just prune-embedded          # Same report + prints the eim/pio commands to run by hand
-just brew-dump               # Regenerate brew/.Brewfile from current installs
-just cargo-install-crates    # Install all cargo packages from crates.txt (new machine)
-just cargo-install <pkg>     # Install one cargo package and sync to crates.txt
-just npm-sync-defaults       # Install missing ~/.default-npm-packages into the active asdf Node
-
-just wash-macos-provenance   # Clear quarantine/provenance xattrs from downloads
-```
-
-See `justfile` for the full task list.
+Run `just --list` for the task list; every recipe carries a doc comment and
+`just <recipe> --dry-run` shows exactly what it will run.
 
 ### Editor Updates
 
@@ -51,43 +31,20 @@ just update-yazi                                                  # yazi plugins
 ## Stow Packages
 
 Top-level directories are stowable packages applied via `stow package_name`. All
-symlinks target `$HOME` (configured in `.stowrc`).
-
-```bash
-cd ~/dotfiles && stow zsh        # also: fish, nushell, git, karabiner, yazi, bat
-```
+symlinks target `$HOME` (configured in `.stowrc`). Most are single-app config dirs
+whose purpose is obvious from `ls`; the ones with non-obvious policy are:
 
 | Package | Contents |
 |---|---|
 | `shell/` | POSIX-compatible shared environment (sourced by bash and zsh) |
 | `scripts/` | Utility scripts stowed to `~/.local/scripts` (added to PATH) |
 | `bash/` | Bash configuration (login, interactive, non-interactive sessions) |
-| `git/` | Global git configuration and aliases |
 | `zsh/` | Zsh configuration (sources shared env from `shell/`) |
 | `fish/` | Fish shell configuration, `conf.d/` snippets, utility functions |
-| `nushell/` | Nushell with autoloaded modules and `nu_scripts` submodule |
-| `astro-nvim/` | AstroNvim configuration for Neovim |
-| `zed/` | Zed editor settings |
-| `raycast/` | Raycast script commands (via submodules) |
-| `warp/` | Warp terminal settings and themes (via submodule) |
-| `ghostty/` | Ghostty terminal configuration |
-| `zellij/` | Zellij terminal multiplexer configuration |
-| `cmux/` | cmux configuration |
-| `karabiner/` | Karabiner-Elements configuration |
-| `yazi/` | Yazi file manager with plugins and themes |
-| `bat/` | Bat (cat clone) configuration |
-| `starship/` | Starship prompt configuration |
 | `brew/` | Homebrew manifest (`brew/.Brewfile`, applied globally) |
-| `asdf/` | asdf version manager configuration and pinned versions |
-| `R/` | R package configuration |
 | `rust/` | Rust/cargo configuration incl. `crates.txt` manifest |
 | `go/` | Go env file (`GOPROXY` mirror) — stowed to `~/Library/Application Support/go/env` |
 | `uv/` | uv configuration (`uv.toml`) — Python interpreter policy |
-| `aria2/` | aria2 download manager configuration |
-| `npm/` | npm configuration |
-| `odbc/` | ODBC database configuration (DuckDB driver DSN) |
-| `wget/` | wget configuration |
-| `ruby/` | Ruby configuration |
 
 ### Scripts Package
 
@@ -95,30 +52,16 @@ The `scripts/` package contains utility scripts (fish, bash, zsh) that are stowe
 `~/.local/scripts` (not `$HOME`). This directory is added to `$PATH` by both
 `shell/.config/shell/env.sh` (bash/zsh) and `fish/.config/fish/conf.d/03-user-local-paths.fish`.
 
-Scripts are organized flat in `scripts/` (no subdirectories) and linked directly to
-`~/.local/scripts/`. Use clear, descriptive names. Example:
-
-```bash
-# Add a new script
-echo '#!/usr/bin/env fish\necho "Hello"' > scripts/my-script
-chmod +x scripts/my-script
-stow -t ~/.local/scripts scripts
-
-# Now callable from anywhere
-my-script
-```
+Scripts are organized flat in `scripts/` (no subdirectories), use clear descriptive
+names, and are stowed with `stow -t ~/.local/scripts scripts`.
 
 Non-stowable working directory:
 - `logs/` — debug log output (not a stow package)
 
 ## Git Submodules
 
-Submodules must be updated together; `just update-dotfiles` or `just all` does this:
-
-- `raycast/.config/raycast/script-commands` — official Raycast script commands
-- `raycast/raycast-script-commands` — personal Raycast script commands
-- `warp/.warp/official-themes` — Warp terminal themes
-- `nushell/nu_scripts` — community nushell scripts
+Submodules (see `.gitmodules`) must be updated together; `just update-dotfiles` or
+`just all` does this.
 
 Note that `~/.config/fish` is a directory symlink into this repo, so repo edits to
 `fish/` take effect immediately without re-stowing.
@@ -126,27 +69,14 @@ Note that `~/.config/fish` is a directory symlink into this repo, so repo edits 
 ## Backups Directory
 
 Non-stowable backup files live under `backups/` (git-tracked, stow-ignored via root
-`.stow-local-ignore`). Each source gets its own subdirectory for isolation.
-
-| Path | Nature |
-|---|---|
-| `backups/vscode/vscode-extensions.txt` | extension list, auto-maintained by `just update-vscode` |
-| `backups/iTerm/Profiles.json` | iTerm2 profile backup |
-| `backups/anaconda/base-environment.yml` | archived manifest of the retired conda env |
+`.stow-local-ignore`), one subdirectory per source. `backups/vscode/vscode-extensions.txt`
+is auto-maintained by `just update-vscode`.
 
 ## Key Configuration Files
 
 - `justfile` — task runner; every recipe body is fish, not bash
-- `brew/.Brewfile` — Homebrew manifest (generated by `just brew-dump`)
-- `zsh/.zshrc` — main zsh config, oh-my-zsh integration
-- `fish/.config/fish/config.fish` — fish startup; `conf.d/*.fish` load in lexical order
-- `nushell/autoload/` — modular nushell environment setup
-- `warp/.warp/settings.toml` — Warp terminal settings
-- `yazi/.config/yazi/package.toml` — yazi plugin packages
-- `uv/.config/uv/uv.toml` — Python interpreter preference
 - `go/Library/Application Support/go/env` — Go env (`GOPROXY` mirror); applies to every
   `go` invocation including editor-spawned `gopls`, unlike the per-shell vars files
-- `.stowrc` — stow defaults, sets `--target=$HOME`
 
 ## Language Runtime Strategies
 
@@ -307,10 +237,10 @@ Two non-obvious behaviours, both observed on this machine:
 
 Two ecosystems coexist by choice, and both own their own state directory:
 
-| Stack | State dir | Current size |
-|---|---|---|
-| eim / ESP-IDF | `~/.espressif` | 14 G |
-| PlatformIO | `~/.platformio` | 8.0 G |
+| Stack | State dir |
+|---|---|
+| eim / ESP-IDF | `~/.espressif` |
+| PlatformIO | `~/.platformio` |
 
 **Stay inside each tool's official interface.** These directories are the tools' private
 implementation — layout, nesting depth and folder meanings change between versions, and
@@ -333,12 +263,6 @@ two versions because two retained IDF releases each require one is not redundanc
 artifact by *whether a retained version declares it*, never by size or by version recency.
 
 `eim help-json` is the machine-readable interface — prefer it over grepping human output.
-
-## Update Strategy
-
-`just all` layers in this order: git operations and submodules → Homebrew → fish
-plugins → App Store apps → editors (nvim, vscode, yazi) → dev tools (R, asdf, rust) →
-AI CLI tools.
 
 ## macOS Provenance
 
