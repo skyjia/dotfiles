@@ -54,8 +54,9 @@ pull-latest:
 update-submodules:
     # Pull all changes for the submodules
     git submodule update --remote
-    # Record submodule SHAs for review
-    git submodule status | awk '{print $1, $2}' > .submodule-versions
+    # Record submodule SHAs for review. git submodule status prefixes the SHA
+    # with +/-/U when desynced/unmerged: strip it; fail on uninitialized ('-').
+    git submodule status | awk '/^-/ { print "uninitialized submodule: " $3 > "/dev/stderr"; exit 1 } { sub(/^[-+U]/, "", $1); print $1, $2 }' > .submodule-versions
     git add .submodule-versions
     @echo "Run 'git diff --cached .submodule-versions' to review, then commit"
 
