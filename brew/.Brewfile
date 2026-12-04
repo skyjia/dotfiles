@@ -24,6 +24,8 @@ brew "bat"
 brew "bitwarden-cli"
 # Yet another cross-platform graphical process/system monitor
 brew "bottom"
+# Resource monitor. C++ version and continuation of bashtop and bpytop
+brew "btop"
 # New way of working with Protocol Buffers
 brew "buf"
 # Cross-platform make
@@ -102,6 +104,8 @@ brew "lefthook"
 brew "libgccjit"
 # General purpose TCP-IP emulator
 brew "libslirp"
+# Sudoless performance monitoring for Apple Silicon processors
+brew "macmon"
 # Mac App Store command-line interface
 brew "mas"
 # Menu-driven communications program
