@@ -32,6 +32,10 @@ export BASH_ENV="$HOME/.bash_env"
 eval "$(/opt/homebrew/bin/brew shellenv)"
 export HOMEBREW_FORCE_BREWED_CURL=1
 
+# asdf shims ahead of /opt/homebrew/bin (shared logic, also re-run in zsh
+# login shells where /etc/zprofile path_helper reorders PATH after .zshenv)
+. "$HOME/.config/shell/asdf-shims.sh"
+
 # User local bins
 _add_to_path "$HOME/bin"
 _add_to_path "$HOME/.local/bin"
