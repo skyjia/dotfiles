@@ -448,7 +448,7 @@ only `java`, `nodejs` and `ruby` plugins; the Go toolchain here is Homebrew's
 purpose because it is a user-facing toolchain, not a stray dependency.
 
 `GOPATH=~/Codes/go` is set independently in each shell — `fish/conf.d/02-vars.fish`,
-`shell/.config/shell/env.sh` (for bash/zsh), `nushell/autoload/02-vars.nu` — so global tool
+`shell/.config/shell/env.sh` (for bash/zsh), `nushell/config/autoload/02-vars.nu` — so global tool
 binaries land in `~/Codes/go/bin`. (`golang.fish` itself only derives `GOROOT` from `brew --prefix golang`.)
 
 **Module mirror**: `GOPROXY=https://goproxy.cn,direct` is set in the Go env file, which is

@@ -44,6 +44,7 @@ whose purpose is obvious from `ls`; the ones with non-obvious policy are:
 | `brew/` | Homebrew manifest (`brew/.Brewfile`, applied globally) |
 | `rust/` | Rust/cargo configuration incl. `crates.txt` manifest |
 | `go/` | Go env file (`GOPROXY` mirror) — stowed to `~/Library/Application Support/go/env` |
+| `nushell/` | real files under `config/`; in-package symlinks expose both `~/.config/nushell` and `~/Library/Application Support/nushell` so stray tool writes still land in the repo |
 | `uv/` | uv configuration (`uv.toml`) — Python interpreter policy |
 
 ### Scripts Package
@@ -162,7 +163,7 @@ shells:
 |---|---|
 | fish | `fish/.config/fish/conf.d/lean.fish` → `ensure_add_to_fish_user_paths` |
 | zsh | `shell/.config/shell/env.sh` (sourced by `.zshenv`) |
-| nushell | `nushell/autoload/13-lean.nu` → `path add` |
+| nushell | `nushell/config/autoload/13-lean.nu` → `path add` |
 
 Two non-obvious behaviours, both observed on this machine:
 
