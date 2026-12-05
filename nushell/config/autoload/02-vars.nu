@@ -10,3 +10,6 @@ $env.DOTNET_ROOT = ($env.HOME | path join ".dotnet")
 
 # GPG
 $env.GPG_TTY = (tty)
+
+# Bash non-interactive environment (for AI tools)
+$env.BASH_ENV = ($env.HOME | path join ".bash_env")

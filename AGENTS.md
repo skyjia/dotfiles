@@ -184,6 +184,13 @@ Two non-obvious behaviours, both observed on this machine:
 - **Shared POSIX environment**: `shell/.config/shell/env.sh` contains common environment
   variables (Homebrew, PATH, locale) in POSIX-compatible syntax, sourced by both bash and
   zsh. Fish uses equivalent setup in `fish/conf.d/` but with fish syntax.
+- **Nushell mirrors fish `conf.d/`**: `nushell/config/autoload/*.nu` share file names with
+  their fish counterparts. Nu 0.117 gotchas (all verified on this machine): guard
+  interactive-only config with `$nu.is-interactive` (there is no `is-interactive` command);
+  generated inits (starship/zoxide/moonbit) must be `save`d into `vendor/autoload/` because
+  `cmd | source` and top-level `export def` are invalid in startup scripts; autoload-defined
+  commands are invisible to `nu -c` — test registration in an interactive session; direnv
+  has no `hook nu` target, use the cookbook `env_change.PWD` hook recipe instead.
 - **Session types**:
   - **Interactive**: Full prompt (starship), aliases, completion systems, key bindings
   - **Non-interactive**: Environment only (for AI tools, scripts, CI)
