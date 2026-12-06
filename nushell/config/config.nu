@@ -23,4 +23,12 @@ $env.config.buffer_editor = 'nvim'
 $env.PATH = ($env.PATH | split row (char esep) | prepend '/opt/homebrew/bin')
 
 # Cargo
-source $"($nu.home-path)/.cargo/env.nu"
+source $"($nu.home-dir)/.cargo/env.nu"
+
+# Disable Nushell's built-in welcome message (fish replaces its greeting instead)
+$env.config.show_banner = false
+
+# Welcome banner (fish counterpart: functions/fish_greeting.fish)
+if $nu.is-interactive {
+    fastfetch
+}

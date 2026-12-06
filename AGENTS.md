@@ -190,7 +190,9 @@ Two non-obvious behaviours, both observed on this machine:
   generated inits (starship/zoxide/moonbit) must be `save`d into `vendor/autoload/` because
   `cmd | source` and top-level `export def` are invalid in startup scripts; autoload-defined
   commands are invisible to `nu -c` — test registration in an interactive session; direnv
-  has no `hook nu` target, use the cookbook `env_change.PWD` hook recipe instead.
+  has no `hook nu` target, use the cookbook `env_change.PWD` hook recipe instead;
+  `$nu.home-path` was renamed to `$nu.home-dir` (old name breaks `source` strings at
+  parse time with `column_not_found`, printed on every startup).
 - **Session types**:
   - **Interactive**: Full prompt (starship), aliases, completion systems, key bindings
   - **Non-interactive**: Environment only (for AI tools, scripts, CI)
