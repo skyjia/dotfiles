@@ -519,6 +519,12 @@ update-asdf:
     {{ justfile_directory() }}/asdf/check-tools-version.nu
     @echo
 
+# Upgrade asdf runtimes: check, install, promote (asdf set -u), prune old versions after confirmation
+[group('dev')]
+asdf-upgrade:
+    #!/usr/bin/env fish
+    {{ justfile_directory() }}/asdf/upgrade-runtimes.nu
+
 # Update R packages (without prompting)
 [group('dev')]
 update-r-packages:

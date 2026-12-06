@@ -1,6 +1,9 @@
 #!/usr/bin/env nu
 # Check all tools versions installed by asdf, and print the versions to stdout.
 # This is useful for CI to check if the correct versions are installed.
+# Track definitions live in tool-specs.nu (shared with upgrade-runtimes.nu).
+
+use tool-specs.nu *
 
 # Get all installed versions of a tool matching a regex pattern.
 def get_installed_version [tool: string, version_regex: string] {
@@ -36,7 +39,6 @@ asdf list
 
 print $"(ansi yellow_bold)Checking installed versions of tools managed by asdf...(ansi reset)"
 
-check_tool "java"   '^adoptopenjdk-\d+.*LTS$' # e.g. adoptopenjdk-11.0.11+9-LTS
-check_tool "nodejs" '^\d+\.\d+\.\d+$' # e.g. 14.17.0
-check_tool "ruby"   '^\d+\.\d+\.\d+$' # e.g. 2.7.3
-check_tool "ruby"   '^truffleruby\+graalvm-\d+\.\d+\.\d+$' # e.g. truffleruby+graalvm-33.0.1
+for track in $tracks {
+    check_tool $track.tool $track.regex
+}
