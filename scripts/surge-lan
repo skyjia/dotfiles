@@ -1,0 +1,118 @@
+#!/usr/bin/env fish
+# surge-lan — Toggle Surge's proxy listen address between LAN and local-only
+#
+# Usage:
+#   surge-lan            Toggle
+#   surge-lan on         Listen on 0.0.0.0 (LAN devices may use the proxy)
+#   surge-lan off        Listen on 127.0.0.1 (this Mac only)
+#   surge-lan status     Show the value in the profile file and in the live engine
+#
+# Rewrites http-listen / socks5-listen in the shared iCloud profile
+# (general.dconf), then reloads the profile via surge-cli. Both keys are
+# Mac-only, so although the file syncs to iPad/iPhone, they ignore it.
+#
+# With LAN listening on, the proxy is unauthenticated; Surge's
+# proxy-restricted-to-lan (default: true) limits clients to the current
+# subnet, so treat any unfamiliar network as hostile before `surge-lan on`.
+
+set -g surge_profiles_dir "$HOME/Library/Mobile Documents/iCloud~com~nssurge~inc/Documents/Profiles"
+set -g surge_conf "$surge_profiles_dir/general.dconf"
+set -g surge_profile "$surge_profiles_dir/Proxy-Blacklist.conf"
+set -g surge_cli /Applications/Surge.app/Contents/Applications/surge-cli
+test -x $surge_cli
+or set surge_cli (command -v surge-cli 2>/dev/null)
+
+if not test -f "$surge_conf"
+    echo "profile file not found: $surge_conf" >&2
+    exit 1
+end
+
+function listen_value --description "http-listen value from the profile file (empty if absent)"
+    grep -m1 '^http-listen' "$surge_conf" 2>/dev/null | string replace -r '^http-listen *= *' '' | string trim
+end
+
+function live_value --description "http-listen value from the running Surge engine"
+    if test -z "$surge_cli"
+        echo unknown
+        return 1
+    end
+    set -l out (printf 'dump profile effective\n' | $surge_cli 2>/dev/null | grep -m1 '^http-listen')
+    if test -z "$out"
+        echo unknown
+        return 1
+    end
+    string replace -r '^http-listen *= *' '' -- $out | string trim
+end
+
+function set_listen --description "Point both listen keys at ADDR, validate, then reload Surge"
+    set -l addr $argv[1]
+    sed -i '' -E "s|^http-listen *=.*|http-listen = $addr|" "$surge_conf"
+    and sed -i '' -E "s|^socks5-listen *=.*|socks5-listen = $addr|" "$surge_conf"
+    or begin
+        echo "failed to edit $surge_conf" >&2
+        return 1
+    end
+
+    if test -z "$surge_cli"
+        echo "surge-cli not found; reload Surge manually to apply" >&2
+        return 0
+    end
+    if not $surge_cli --check "$surge_profile" >/dev/null 2>&1
+        echo "⚠️  profile check failed after the edit; not reloading. Inspect $surge_conf" >&2
+        return 1
+    end
+    printf 'reload\n' | $surge_cli >/dev/null 2>&1
+    and echo "Surge reloaded"
+    or echo "⚠️  reload failed; reload manually from the Surge menu" >&2
+end
+
+function apply --description "Switch listening to ADDR (human-readable LABEL)"
+    set -l addr $argv[1]
+    set -l label $argv[2]
+    set -l current (listen_value)
+    if test "$current" = "$addr"
+        echo "already listening on $addr ($label); nothing to do"
+        return 0
+    end
+    set_listen $addr
+    or return 1
+    echo "listen → $addr ($label)"
+    echo "live  → http-listen = "(live_value)
+end
+
+set -l arg (string lower -- "$argv[1]")
+
+switch "$arg"
+    case on lan
+        apply 0.0.0.0 "LAN"
+    case off local
+        apply 127.0.0.1 "local only"
+    case status
+        set -l file (listen_value)
+        echo "file: http-listen = $file"
+        echo "live: http-listen = "(live_value)
+        if test "$file" = 0.0.0.0
+            echo "mode: LAN — devices on the current subnet may use the proxy (unauthenticated)"
+        else if test -n "$file"
+            echo "mode: local only"
+        else
+            echo "mode: unknown (http-listen missing from $surge_conf)" >&2
+            exit 1
+        end
+    case toggle ""
+        set -l current (listen_value)
+        if test -z "$current"
+            echo "http-listen missing from $surge_conf; refusing to guess" >&2
+            exit 1
+        end
+        if test "$current" = 0.0.0.0
+            apply 127.0.0.1 "local only"
+        else
+            apply 0.0.0.0 "LAN"
+        end
+    case help -h --help
+        echo "usage: surge-lan [on|off|toggle|status]"
+    case \*
+        echo "unknown argument: $arg (try: on|off|toggle|status)" >&2
+        exit 1
+end
