@@ -19,11 +19,11 @@ all: update-dotfiles update-brew update-shells update-dev update-apps update-edi
 [group('orchestration')]
 update-dotfiles: pull-latest update-submodules
 
-# Update Homebrew packages and casks according to global Brewfile, upgrade all installed packages, then cleanup
+# Update Homebrew packages and casks according to global Brewfile, upgrade all installed packages, cleanup, then refresh man-page completions
 [group('orchestration')]
-update-brew: brew-update brew-upgrade brew-cleanup
+update-brew: brew-update brew-upgrade brew-cleanup update-man-completions
 
-# Update fish shell plugins and completions
+# Update fish shell plugins
 [group('orchestration')]
 update-shells: update-fish
 
@@ -197,11 +197,18 @@ brew-install pkg:
 
 # -- Shell --
 
-# Update fish plugins and generate completions
+# Update fish plugins
 [group('shell')]
 update-fish:
     # Updating fish plugins
     fisher update
+    @echo
+
+# Regenerate man-page completions; only needed after tools change (brew path covers it
+# via update-brew). Writes to ~/.cache/fish/generated_completions, never the repo.
+[group('shell')]
+update-man-completions:
+    # Parsing all man pages in MANPATH (~6s), skipping commands with existing completions
     fish_update_completions
     @echo
 
