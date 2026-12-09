@@ -30,7 +30,7 @@ return {
         -- "cmake-language-server",
         "dot-language-server",
         "gopls",
-        "jdtls",
+        -- "jdtls",
         "jq-lsp",
         "kotlin-language-server",
         "marksman",
