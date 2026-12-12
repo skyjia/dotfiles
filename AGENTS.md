@@ -46,6 +46,7 @@ whose purpose is obvious from `ls`; the ones with non-obvious policy are:
 | `go/` | Go env file (`GOPROXY` mirror) — stowed to `~/Library/Application Support/go/env` |
 | `nushell/` | real files under `config/`; in-package symlinks expose both `~/.config/nushell` and `~/Library/Application Support/nushell` so stray tool writes still land in the repo |
 | `uv/` | uv configuration (`uv.toml`) — Python interpreter policy |
+| `tscli/` | `.tscli.yaml` (Tailscale API CLI) — committed, but secrets only as AGE ciphertext; the AGE private key lives in the macOS Keychain |
 
 ### Scripts Package
 
@@ -293,10 +294,19 @@ downloaded files. It wraps the `wash-macos-provenance` fish function, which uses
 
 ## Important Notes
 
+- **Tailscale operations**: manage the tailnet via `tscli` (API; profile `tail2cec99.ts.net`).
+  This machine's VPN is Surge-managed — its bundled Tailscale client carries the connection;
+  the standalone `tailscale` daemon is installed but **unused** (keep it, don't "fix" it,
+  don't route tailnet tasks through it). Trap: the Tailscale API answers **404, not 403**,
+  when the OAuth client lacks a scope — treat 404 on a valid tailnet as "scope not granted".
 - **No tests or CI**: this is personal configuration, not a tested package.
 - **asdf pinning**: after `just update-asdf`, check `asdf/check-tools-version.nu`, which
   validates tool versions.
 - **Brew is global**: `brew bundle --global` targets `~/.Brewfile`, symlinked to
   `brew/.Brewfile`; it is not repo-local.
 - **Secrets**: real secret values live in `*.secure.*` files (gitignored and
-  stow-ignored); the only committed exception is the encrypted `secrets.*.json`.
+  stow-ignored); committed exceptions are the encrypted `secrets.*.json` and
+  `tscli/.tscli.yaml` (AGE ciphertext; private key in the macOS Keychain, read via
+  `security find-generic-password -s tscli-age -w`). Trap: age ≥ 1.4 keygens
+  PQ-hybrid identities that tscli (age v1.3 library) cannot read — generate with
+  `age-keygen -pq=false`.

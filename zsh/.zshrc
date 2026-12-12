@@ -150,6 +150,8 @@ eval $(thefuck --alias)
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Zsh completion system (optimized with caching)
+# tscli completions (repo-managed, must precede compinit to be registered)
+fpath=(~/.config/zsh/completions $fpath)
 autoload -Uz compinit
 # Rebuild cache once per day (86400 seconds)
 if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then

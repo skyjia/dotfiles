@@ -4,6 +4,7 @@ tap "espressif/eim", trusted: true
 tap "farion1231/ccswitch", trusted: true
 tap "gbevin/tools", trusted: true
 tap "gm5dna/amateur-radio", trusted: true
+tap "jaxxstorm/tap", trusted: true
 tap "runkids/tap"
 tap "tencent-codebuddy/tap", "https://github.com/Tencent-CodeBuddy/homebrew-tap"
 # Universal Command-Line Interface for Alibaba Cloud
@@ -204,6 +205,8 @@ brew "zsh"
 brew "espressif/eim/eim"
 # Multi-platform command-line tool to monitor and receive MIDI messages
 brew "gbevin/tools/receivemidi", trusted: true
+# Interact with the Tailscale API from a CLI.
+brew "jaxxstorm/tap/tscli"
 # AI-powered coding assistant for terminal, IDE, and GitHub
 brew "tencent-codebuddy/tap/codebuddy-code", trusted: true
 # Compact TeX distribution as alternative to the full TeX Live / MacTeX

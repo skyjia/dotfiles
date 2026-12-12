@@ -1,0 +1,18 @@
+active-tailnet: tail2cec99.ts.net
+encryption:
+    age:
+        private-key-command: security find-generic-password -s tscli-age -w
+        public-key: age1djj2rk85q99lfvtaasdvhsf2leeg6tdftl9lwy64tx0qa5fpcv2qhagkgm
+output: pretty
+tailnets:
+    - name: tail2cec99.ts.net
+      oauth-client-id: kBcaPKjDUK11CNTRL
+      oauth-client-secret-encrypted: |-
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUSnB0TlllRmhpS2thSUZl
+        bkYvQTVRMUQ1L0Y4T2J4Ymxmc1BzbjFJNEdnCnNiOW15UmFnNFd5UTBRb3lrTFBz
+        WnBpaGtkamVaQkZ0dHJMNWJQVGZSNmMKLS0tIGxPZ3kvRk5oc1RJVEx1eWwxQ2wr
+        dHJEVXV5R1JQRFdQMUI1SmdXRkR4UFkKQV1LxUZ+rR1hfSvagcCnug7WFBQbZfMi
+        Iq90rEUhTCHZQQ6pDByedI1Z/Oaa0hYat+2NC3Z3mEsATZ4rJMognVEG8vo2BhT9
+        4WUKChxEleuohFfaqKYFko2vjXdB5yo=
+        -----END AGE ENCRYPTED FILE-----
