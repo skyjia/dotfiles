@@ -130,7 +130,6 @@ terrastruct.d2
 thenuprojectcontributors.vscode-nushell-lang
 timonwong.shellcheck
 tombi-toml.tombi
-tutuge.claude-code-notifier-plus
 typescriptteam.native-preview
 unifiedjs.vscode-mdx
 usernamehw.errorlens
