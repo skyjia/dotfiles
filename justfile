@@ -35,9 +35,9 @@ update-editors: update-nvim update-vscode update-yazi
 [group('orchestration')]
 update-dev: update-r-packages update-asdf rust-update
 
-# Update dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, and pi CLI tools
+# Update dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, pi, and codex CLI tools
 [group('orchestration')]
-update-ai: update-dws update-bailian update-claude update-codebuddy update-skillshare update-grok update-praisonai update-hermes update-pi
+update-ai: update-dws update-bailian update-claude update-codebuddy update-skillshare update-grok update-praisonai update-hermes update-pi update-codex
 
 
 # -- Git --
@@ -468,6 +468,13 @@ update-hermes:
 update-pi:
     # Update pi CLI (self + extensions + catalogs)
     pi update --all
+    @echo
+
+# Update Codex CLI (delegates to `brew upgrade --cask codex` when installed via Homebrew)
+[group('ai')]
+update-codex:
+    # Update Codex CLI
+    codex update
     @echo
 
 
