@@ -2,3 +2,5 @@ extensions/
 *.bak
 node-compile-cache/
 aster-endpoint.json
+config.json
+public-extensions-fork/

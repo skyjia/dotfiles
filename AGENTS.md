@@ -47,6 +47,7 @@ whose purpose is obvious from `ls`; the ones with non-obvious policy are:
 | `nushell/` | real files under `config/`; in-package symlinks expose both `~/.config/nushell` and `~/Library/Application Support/nushell` so stray tool writes still land in the repo |
 | `uv/` | uv configuration (`uv.toml`) — Python interpreter policy |
 | `tscli/` | `.tscli.yaml` (Tailscale API CLI) — committed, but secrets only as AGE ciphertext; the AGE private key lives in the macOS Keychain |
+| `raycast/` | Raycast writes runtime state into this stowed dir — `config.json` (may hold a GitHub token) and the `ray publish` staging clone `public-extensions-fork/`; both gitignored by design, never track them and never submodule-ize the clone |
 
 ### Scripts Package
 
