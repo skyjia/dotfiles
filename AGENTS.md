@@ -24,8 +24,8 @@ Run `just --list` for the task list; every recipe carries a doc comment and
 ### Editor Updates
 
 ```bash
-nvim --headless "+AstroUpdate" "+MasonToolsUpdateSync" "+qa!"   # AstroNvim + Mason
-just update-yazi                                                  # yazi plugins
+just update-nvim   # AstroNvim + Mason (explicit headless-safe sync trio, timeout-capped)
+just update-yazi   # yazi plugins
 ```
 
 ## Stow Packages
@@ -217,7 +217,7 @@ Two non-obvious behaviours, both observed on this machine:
 - **Editor and shell defaults**: `nvim` is `$EDITOR`/`$VISUAL`; fish uses
   `fish_vi_key_bindings`; startup raises `ulimit -n 2048`; lazygit is wrapped as `lg()`
   with cd-on-exit so the parent shell follows the directory you landed in.
-- **Terminal toolchain**: starship prompt, zoxide, fzf, lazygit, ghostty, zellij, cmux.
+- **Terminal toolchain**: starship prompt, zoxide, fzf, lazygit, ghostty, zellij.
 
 ## Homebrew Conventions
 
