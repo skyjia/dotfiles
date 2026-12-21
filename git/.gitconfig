@@ -63,3 +63,6 @@
 	# 	sudo chown -R (whoami) ~/.
 [credential "https://dev.azure.com"]
 	useHttpPath = true
+[credential "https://github.com"]
+	helper = 
+	helper = !gh auth git-credential
