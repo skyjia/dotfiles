@@ -375,8 +375,11 @@ npm-sync-defaults:
 update-nvim:
     #!/usr/bin/env fish
     # Updating AstroNvim (skipped if nvim is not installed)
+    # Explicit sync trio, not AstroUpdate: its internal async MasonToolsUpdate races
+    # MasonToolsUpdateSync into a deadlock (mid-install packages never get on_close)
+    # timeout 600 bounds proxy stalls so a hang cannot block the rest of `just all`
     if command -v nvim >/dev/null 2>&1
-    nvim --headless "+AstroUpdate" "+MasonToolsUpdateSync" "+qa!" 2>&1 || echo "nvim/AstroNvim update failed (non-fatal)"
+    timeout 600 nvim --headless "+Lazy! sync" "+lua require('nvim-treesitter').update():wait()" "+MasonToolsUpdateSync" "+qa!" 2>&1 || echo "nvim/AstroNvim update failed (non-fatal)"
     else
     echo "nvim not installed; skipping"
     end
