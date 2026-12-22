@@ -1,0 +1,7 @@
+{
+  "extras": [
+    "lazyvim.plugins.extras.editor.neo-tree"
+  ],
+  "news": [],
+  "version": 8
+}

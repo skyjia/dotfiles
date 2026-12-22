@@ -27,9 +27,9 @@ update-brew: brew-update brew-upgrade brew-cleanup update-man-completions
 [group('orchestration')]
 update-shells: update-fish
 
-# Update nvim, vscode, and yazi plugins
+# Update nvim (AstroNvim + LazyVim), vscode, and yazi plugins
 [group('orchestration')]
-update-editors: update-nvim update-vscode update-yazi
+update-editors: update-nvim update-lazyvim update-vscode update-yazi
 
 # Update R packages, asdf plugins, and rust toolchain
 [group('orchestration')]
@@ -380,6 +380,17 @@ update-nvim:
     # timeout 600 bounds proxy stalls so a hang cannot block the rest of `just all`
     if command -v nvim >/dev/null 2>&1
     timeout 600 nvim --headless "+Lazy! sync" "+lua require('nvim-treesitter').update():wait()" "+MasonToolsUpdateSync" "+qa!" 2>&1 || echo "nvim/AstroNvim update failed (non-fatal)"
+    else
+    echo "nvim not installed; skipping"
+    end
+
+# Update LazyVim (NVIM_APPNAME=lazyvim, omarchy-nvim aligned; see lazyvim/ package)
+[group('editor')]
+update-lazyvim:
+    #!/usr/bin/env fish
+    # Sync per committed lazy-lock; timeout bounds proxy stalls (non-fatal)
+    if command -v nvim >/dev/null 2>&1
+    env NVIM_APPNAME=lazyvim timeout 600 nvim --headless "+Lazy! sync" "+qa!" 2>&1 || echo "LazyVim update failed (non-fatal)"
     else
     echo "nvim not installed; skipping"
     end

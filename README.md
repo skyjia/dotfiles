@@ -44,6 +44,7 @@
 | Package | Description |
 |---------|-------------|
 | `astro-nvim/` | AstroNvim configuration for Neovim |
+| `lazyvim/` | LazyVim configuration (Omarchy-aligned), run via `lv` |
 | `zed/` | Zed editor settings |
 
 ### Prompt & CLI Tools
@@ -159,6 +160,11 @@ stow zsh
 
 Vim configuration is based on [**AstroNvim**](https://astronvim.com/).
 
+[**LazyVim**](https://www.lazyvim.org/) coexists as a second, fully isolated distribution:
+`NVIM_APPNAME=lazyvim` gives it separate config/data/state/cache, launched with `lv`
+(fish function / nushell def). The config mirrors Omarchy's `omarchy-nvim` defaults
+(extras: neo-tree; transparency; no relative numbers; autoformat off; theme set preloaded).
+
 ### 4 Keep Updated
 
 ```sh
@@ -181,7 +187,7 @@ just update-dotfiles    # Pull latest changes and update submodules
 just update-brew        # Update Homebrew packages and casks
 just update-shells      # Update fish plugins
 just update-apps        # Check outdated App Store apps (mas)
-just update-editors     # Update nvim (AstroNvim), vscode, yazi
+just update-editors     # Update nvim (AstroNvim + LazyVim), vscode, yazi
 just update-dev         # Update R packages, asdf plugins, rust toolchain
 just update-ai          # Update dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, pi, and codex CLI tools
 ```
