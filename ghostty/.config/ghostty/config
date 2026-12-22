@@ -8,6 +8,9 @@
 theme = Solarized Osaka Night
 font-family = "Hack Nerd Font Mono"
 
+# Translucency for the editor transparency overlays (lazyvim omarchy parity)
+background-opacity = 0.92
+
 
 # 使用 Option + CMD + hjkl 切换 Pane
 keybind = opt+cmd+h=goto_split:left
