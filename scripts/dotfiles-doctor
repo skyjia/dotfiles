@@ -1,0 +1,289 @@
+#!/usr/bin/env fish
+# dotfiles-doctor — pre-flight health check for the justfile recipes.
+# Read-only: verifies presence and wiring, installs nothing. Network is only
+# probed on the localhost proxy port. Usage: dotfiles-doctor [deep]
+#
+# Exit code: 1 if any FAIL, 0 otherwise (WARNs do not fail).
+
+set -l script_path (realpath (status --current-filename))
+set -l ROOT (path dirname (path dirname $script_path)) # .../dotfiles/scripts/x -> .../dotfiles
+set -l DEEP no
+if test (count $argv) -ge 1; and contains -- $argv[1] deep
+    set DEEP yes
+end
+
+# Counters are global: main-scope locals would shadow the helpers' updates.
+set -g n_ok 0
+set -g n_fail 0
+set -g n_warn 0
+
+if isatty 1
+    set -l C_OK (set_color green)
+    set -l C_FAIL (set_color red)
+    set -l C_WARN (set_color yellow)
+    set -l C_HEAD (set_color brblue)
+    set -l C_OFF (set_color normal)
+else
+    set C_OK ""
+    set C_FAIL ""
+    set C_WARN ""
+    set C_HEAD ""
+    set C_OFF ""
+end
+
+function hdr --argument-names title
+    echo ""
+    echo "$C_HEAD== $title ==$C_OFF"
+end
+
+function ok --argument-names msg
+    set -g n_ok (math $n_ok + 1)
+    echo "$C_OK  OK  $C_OFF $msg"
+end
+
+function bad --argument-names msg hint
+    set -g n_fail (math $n_fail + 1)
+    echo "$C_FAIL FAIL $C_OFF $msg"
+    if test -n "$hint"
+        echo "       fix: $hint"
+    end
+end
+
+function warn --argument-names msg hint
+    set -g n_warn (math $n_warn + 1)
+    echo "$C_WARN WARN $C_OFF $msg"
+    if test -n "$hint"
+        echo "       fix: $hint"
+    end
+end
+
+# ---------------------------------------------------------------- base layer
+hdr "just runtime context"
+
+if command -v fish >/dev/null 2>&1
+    set -l fish_ver (fish --version 2>/dev/null | string replace -r 'fish, version ' '')
+    ok "fish ($fish_ver) is the justfile shell"
+else
+    bad "fish missing" "every recipe runs through 'set shell := [fish, -c]'"
+end
+
+set -l toplevel (git -C $ROOT rev-parse --show-toplevel 2>/dev/null)
+if test "$toplevel" = "$ROOT"
+    ok "repo root: $ROOT"
+else
+    bad "not a git worktree at $ROOT" "re-clone dotfiles or fix scripts/ placement"
+end
+
+if command -v timeout >/dev/null 2>&1
+    ok "timeout present (coreutils)"
+else
+    bad "timeout missing" "brew install coreutils; update-nvim and update-lazyvim hang-caps depend on it"
+end
+
+if grep -q "set dotenv-load" $ROOT/justfile
+    if test -e $ROOT/.env
+        ok ".env present (just dotenv-load)"
+    else
+        warn "dotenv-load on but .env missing" "create $ROOT/.env and gitignore it, or drop the setting"
+    end
+else
+    ok ".env channel closed (recipe env comes from shell config / .envrc via direnv)"
+end
+
+# ---------------------------------------------------------------- tool layer
+hdr "tools required by recipes"
+
+# tool: hint mapping; FAIL tier = the update-* chains invoke these unguarded-by-history
+set -l required \
+    git:"update-dotfiles, pull-latest" \
+    stow:"package linking" \
+    brew:"update-brew and friends" \
+    asdf:"update-asdf, npm-*" \
+    rustup:"rust-update" \
+    cargo:"rust-update, cargo-*" \
+    node:"npm-* via with-asdf-node" \
+    nu:"asdf/check-tools-version.nu, nushell config" \
+    nvim:"update-nvim, update-lazyvim" \
+    code:"update-vscode" \
+    ya:"update-yazi" \
+    mas:"update-apps" \
+    Rscript:"update-r-packages" \
+    uv:"python tool envs" \
+    go:"go env wiring" \
+    python3:"fish_update_completions" \
+    jq:"npm-sync-defaults" \
+    tscli:"tailnet management (AGENTS policy)" \
+    claude:"update-claude" \
+    codex:"update-codex" \
+    dws:"update-dws" \
+    bailian:"update-bailian" \
+    codebuddy:"update-codebuddy" \
+    skillshare:"update-skillshare" \
+    grok:"update-grok" \
+    praisonai:"update-praisonai" \
+    hermes:"update-hermes" \
+    pi:"update-pi"
+
+for pair in $required
+    set -l tool (string split : $pair)[1]
+    set -l why (string split : $pair)[2]
+    if command -v $tool >/dev/null 2>&1
+        ok "$tool"
+    else
+        bad "$tool missing" "needed by $why"
+    end
+end
+
+if cargo install-update -V >/dev/null 2>&1
+    ok "cargo-install-update plugin"
+else
+    bad "cargo install-update unavailable" "cargo install cargo-install-update (rust-update)"
+end
+
+fish -c "type -q fisher"
+if test $status -eq 0
+    ok "fisher function"
+else
+    bad "fisher function missing" "update-fish depends on it"
+end
+
+for tool in eim pio
+    if command -v $tool >/dev/null 2>&1
+        ok "$tool (embedded)"
+    else
+        warn "$tool missing" "embedded group recipes will skip/fail"
+    end
+end
+
+# ---------------------------------------------------------------- wiring layer
+hdr "stow and symlink wiring"
+
+# link_under path: must exist and resolve inside $ROOT
+function link_under --argument-names path
+    if not test -e $path
+        return 1
+    end
+    set -l real (realpath $path)
+    string match -q "$ROOT/*" -- $real
+end
+
+for entry in \
+    "$HOME/.Brewfile:brew/.Brewfile" \
+    "$HOME/.config/fish:fish/.config/fish" \
+    "$HOME/.config/nushell:nushell config" \
+    "$HOME/Library/Application Support/nushell:nushell mirror" \
+    "$HOME/.config/lazyvim:lazyvim/.config/lazyvim" \
+    "$HOME/.tscli.yaml:tscli/.tscli.yaml"
+    set -l link (string split : $entry)[1]
+    set -l label (string split : $entry)[2]
+    if link_under $link
+        ok "$label linked into repo"
+    else if test -e $link
+        warn "$label exists but points outside the repo" "readlink -f $link; re-stow"
+    else
+        bad "$label not linked" "stow the owning package (see AGENTS.md Stow Packages)"
+    end
+end
+
+if test -n "$BASH_ENV"; and not test -f $BASH_ENV
+    warn "BASH_ENV=$BASH_ENV points to a missing file" "bash/.bash_env should exist via stow shell"
+else if test -f $HOME/.bash_env
+    ok "BASH_ENV target ~/.bash_env present"
+end
+
+set -l sub_bad (git -C $ROOT submodule status | grep -c "^-" || true)
+set -l sub_drift (git -C $ROOT submodule status | grep -c "^+" || true)
+if test $sub_bad -gt 0
+    bad "$sub_bad uninitialized submodule(s)" "git submodule update --init --recursive"
+else
+    ok "submodules initialized"
+end
+if test $sub_drift -gt 0
+    warn "$sub_drift submodule pointer(s) differ from checkout" "just update-submodules, then commit .submodule-versions"
+end
+
+# stow dry-run per package: conflicts or missing links
+if command -v stow >/dev/null 2>&1
+    pushd $ROOT >/dev/null
+    for pkg in *
+        test -d $pkg; or continue
+        contains -- $pkg logs backups tmp; and continue
+        switch $pkg
+            case '.*'
+                continue
+        end
+        # stow always emits this trailer in dry mode; it is not drift.
+        # Judge conflicts from CONFLICT lines, not the exit code through a pipe.
+        stow -n $pkg >/tmp/doctor-stow.log 2>&1
+        set -l out (grep -v "^WARNING: in simulation" /tmp/doctor-stow.log)
+        if contains -- CONFLICT $out
+            warn "stow -n $pkg reports conflicts" "review: cd $ROOT && stow -n $pkg"
+        else if test (count $out) -gt 0
+            warn "$pkg not fully stowed" "would create: "(string join ' ' $out | string sub -l 80)
+        end
+    end
+    popd >/dev/null
+    ok "stow dry-run completed for all packages"
+end
+
+# ---------------------------------------------------------------- policy layer
+hdr "repo policy spot-checks (WARN tier)"
+
+if security find-generic-password -s tscli-age -a tscli -w >/dev/null 2>&1
+    ok "tscli AGE key present in Keychain (value not printed)"
+else
+    warn "tscli-age Keychain item missing" "tscli cannot decrypt .tscli.yaml secrets"
+end
+
+for f in shell/.config/shell/env.secure.sh zsh/.zprofile_secure.sh bash/.bash_profile_secure.sh
+    test -e $ROOT/$f; and continue
+    warn "secure env file absent: $f" "expected for *.secure.* secrets; create if tools need them"
+end
+set -l n_sec (count $ROOT/fish/.config/fish/conf.d/*.secure.fish)
+if test $n_sec -eq 0
+    warn "no fish conf.d/*.secure.fish" "expected for fish-specific secrets"
+else
+    ok "$n_sec fish secure snippet(s)"
+end
+
+nc -G 2 -z 127.0.0.1 6152 >/dev/null 2>&1
+set -l proxy_up $status
+set -l git_proxy (git config --global http.proxy 2>/dev/null)
+if test $proxy_up -eq 0
+    ok "Surge proxy port 6152 listening"
+else
+    warn "proxy port 6152 not listening" "git http.proxy=$git_proxy — networked recipes (brew/git/mason) may stall"
+end
+
+# ---------------------------------------------------------------- deep layer
+if test $DEEP = yes
+    hdr "deep checks (slower)"
+    if command -v brew >/dev/null 2>&1
+        if timeout 120 brew doctor >/tmp/doctor-brew.log 2>&1
+            ok "brew doctor clean"
+        else
+            warn "brew doctor has advisories" "see /tmp/doctor-brew.log"
+        end
+    end
+    if command -v tscli >/dev/null 2>&1
+        if tscli config profiles list >/dev/null 2>&1
+            ok "tscli config decrypts (AGE path end-to-end)"
+        else
+            bad "tscli cannot read its config" "check Keychain item tscli-age and private-key-command"
+        end
+    end
+else
+    echo ""
+    echo "tip: 'just doctor-deep' adds brew doctor + tscli config decrypt checks"
+end
+
+# ---------------------------------------------------------------- summary
+echo ""
+if test $n_fail -gt 0
+    echo "$C_FAIL doctor: $n_ok ok, $n_warn warn, $n_fail FAIL $C_OFF"
+    exit 1
+else if test $n_warn -gt 0
+    echo "$C_WARN doctor: $n_ok ok, $n_warn warn, 0 fail $C_OFF"
+else
+    echo "$C_OK doctor: all $n_ok checks passed $C_OFF"
+end
