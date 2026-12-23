@@ -235,10 +235,9 @@ else
     warn "tscli-age Keychain item missing" "tscli cannot decrypt .tscli.yaml secrets"
 end
 
-for f in shell/.config/shell/env.secure.sh zsh/.zprofile_secure.sh bash/.bash_profile_secure.sh
-    test -e $ROOT/$f; and continue
-    warn "secure env file absent: $f" "expected for *.secure.* secrets; create if tools need them"
-end
+# login-shell secure slots (zsh/.zprofile_secure.sh, bash/.bash_profile_secure.sh) are
+# optional conventions; absent simply means no login-shell-only secrets
+test -e $ROOT/shell/.config/shell/env.secure.sh; or warn "shared env.secure.sh absent" "bash+zsh secrets channel"
 set -l n_sec (count $ROOT/fish/.config/fish/conf.d/*.secure.fish)
 if test $n_sec -eq 0
     warn "no fish conf.d/*.secure.fish" "expected for fish-specific secrets"
