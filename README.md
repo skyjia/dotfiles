@@ -89,6 +89,17 @@
 |---------|-------------|
 | `raycast/` | Raycast script commands (via submodules) |
 
+## Documentation
+
+| Document | For | Contents |
+|----------|-----|----------|
+| `AGENTS.md` | AI agents | The single source of truth for repo rules (also imported by `CLAUDE.md`) |
+| `docs/SHELL_GUIDE.md` | You | Shell architecture: session types, shared env, `BASH_ENV` for AI tools, secure files |
+| `docs/PRACTICE.md` | You | Accumulated practices and verified pitfalls (stow, brew, cargo, nvim, tool-state boundaries) |
+
+One-off artifacts (migration summaries, completed tracking plans) are cleaned up when done and
+do not live in the repo.
+
 ## Before Getting Started
 
 It's best to read the following articles before you start:

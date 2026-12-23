@@ -271,8 +271,9 @@ nvim --headless "+AstroUpdate" "+MasonToolsUpdateSync" "+qa!"
 | `AGENTS.md` | **所有 AI 工具的唯一权威参考** | ✅ |
 | `CLAUDE.md` | 仅 `@AGENTS.md` 导入桩，不含任何独立内容 | ✅ |
 | `README.md` | 人类用户入口，对齐 AGENTS.md | ✅ |
-| `PRACTICE.md` | 经验沉淀 | ✅ |
-| `PLAN.md` | 工作追踪文档 | ❌（本地） |
+| `docs/SHELL_GUIDE.md` | Shell 配置手册 | ✅ |
+| `docs/PRACTICE.md` | 经验沉淀 | ✅ |
+| 工作追踪文档（如历史 PLAN.md） | 一次性中间产物 | ❌ 不入 git，完结即清理 |
 
 ### 为什么 CLAUDE.md 不能只是"提一句去看 AGENTS.md"
 Claude Code 只自动加载 `CLAUDE.md`，**不会自动读 `AGENTS.md`**（本会话的上下文里注入的
@@ -294,8 +295,7 @@ Claude 完全不进上下文，"统一权威"会变成"两份各自漂移"。
 - **README.md 对齐 AGENTS.md**：包列表、命令参考、架构描述
 - **README.md 全篇英文**（含 Daily Maintenance 维护章节）；`AGENTS.md` 亦为英文；
   PRACTICE.md 用中文。文档语言属于约定，改动需明确指令
-- **包变动时同步更新**：AGENTS.md + README.md（涉及经验教训时再动 PRACTICE.md）
-- **PLAN.md 是本地工作文档**：不追踪，不 review，不 commit
+- **包变动时同步更新**：AGENTS.md + README.md（涉及经验教训时再动 docs/PRACTICE.md）
 
 ---
 
@@ -365,6 +365,4 @@ Claude 完全不进上下文，"统一权威"会变成"两份各自漂移"。
 - **commit 前确认**：展示 diff 和 commit message，等用户确认
 
 ### 文档更新
-- **改代码同步改文档**：README.md、CLAUDE.md、AGENTS.md
-- **PLAN.md 进度更新**：每完成一批就更新进度计数和条目状态
-- **PLAN.md 不 commit**：本地工作文档
+- **改代码同步改文档**：README.md、AGENTS.md、docs/（CLAUDE.md 是桩，永远不写内容进去）

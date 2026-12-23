@@ -207,7 +207,7 @@ if command -v stow >/dev/null 2>&1
     pushd $ROOT >/dev/null
     for pkg in *
         test -d $pkg; or continue
-        contains -- $pkg logs backups tmp; and continue
+        contains -- $pkg logs backups tmp docs; and continue
         switch $pkg
             case '.*'
                 continue

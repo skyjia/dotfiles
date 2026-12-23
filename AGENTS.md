@@ -63,8 +63,9 @@ The `scripts/` package contains utility scripts (fish, bash, zsh) that are stowe
 Scripts are organized flat in `scripts/` (no subdirectories), use clear descriptive
 names, and are stowed with `stow -t ~/.local/scripts scripts`.
 
-Non-stowable working directory:
+Non-stowable directories:
 - `logs/` — debug log output (not a stow package)
+- `docs/` — user manuals (`SHELL_GUIDE.md`, `PRACTICE.md`); never stow
 
 ## Git Submodules
 
@@ -207,7 +208,7 @@ Two non-obvious behaviours, both observed on this machine:
   - Zsh: `.zshenv` always loaded (both session types), no additional config needed
 - **AI tool integration**: `BASH_ENV` is automatically set in fish, zsh, bash, and launchd
   (for GUI apps). Non-interactive bash sessions automatically load the shared environment.
-  Zsh works out of the box. See `SHELL_GUIDE.md` for details.
+  Zsh works out of the box. See `docs/SHELL_GUIDE.md` for details.
 - **Sensitive variables**: Tokens and API keys go in `*.secure.*` files (gitignored):
   - `shell/.config/shell/env.secure.sh` — shared by bash and zsh
   - `fish/conf.d/*.secure.fish` — fish-specific
@@ -291,7 +292,7 @@ downloaded files. It wraps the `wash-macos-provenance` fish function, which uses
 
 - **Comments in code are English only** — `justfile`, `*.fish`, `*.nu`, `*.toml`,
   `*.sh`, and the `@keep` notes in `brew/.Brewfile`. No Chinese in code comments.
-  Prose docs (`README.md`, `AGENTS.md`, `PRACTICE.md`) may stay in whatever language
+  Prose docs (`README.md`, `AGENTS.md`, `docs/*`) may stay in whatever language
   they are written in; this rule is about code comments and runtime output strings.
 - **Keep comments short.** State the constraint or the trap, not the reasoning trail.
   Prefer one line over a paragraph; a comment that re-describes the next line is noise.
