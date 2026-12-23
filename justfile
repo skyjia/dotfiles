@@ -482,12 +482,23 @@ update-claude:
     echo "claude not installed; skipping"
     end
 
-# Update DingTalk Workspace CLI (dws)
+# Update DingTalk Workspace CLI (dws) -- binary only, never touches skills.
+# Verified v1.0.73: `dws upgrade` (without the flag) full-overwrites its
+# official dingtalk-* skills into ~/.agents/skills plus symlink dirs for
+# every detected agent, and installs the same way unless the pipe carries
+# `DWS_NO_SKILLS=1` to sh (install form: curl .../install.sh | DWS_NO_SKILLS=1 sh).
+# `--skip-skills` confines upgrade to the binary alone.
+# Skillshare owns skill distribution instead: ~/.dws/skills/multi is linked
+# as the `_dws` source (skillshare link ~/.dws/skills/multi --name _dws),
+# all 16 skills are disabled in .skillignore and enabled per skill on demand.
+# Refresh skill contents after a binary upgrade with:
+#   python3 ~/dotfiles/scripts/dws-bundle-refresh.py   (official primitives only; see its docstring)
+#   skillshare sync
 [group('ai')]
 update-dws:
     #!/usr/bin/env fish
     if command -v dws >/dev/null 2>&1
-    dws upgrade -y
+    dws upgrade --skip-skills -y
     echo
     else
     echo "dws not installed; skipping"
