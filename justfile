@@ -2,7 +2,8 @@
 # https://just.systems/
 
 set shell := ['fish', '-c']
-set dotenv-load := true
+# no dotenv-load: the .env channel would need a gitignore guard; per-recipe env comes
+# from shell config, interactive-only niceties from direnv (.envrc)
 
 # List all available recipes
 default:
@@ -39,6 +40,16 @@ update-dev: update-r-packages update-asdf rust-update
 [group('orchestration')]
 update-ai: update-dws update-bailian update-claude update-codebuddy update-skillshare update-grok update-praisonai update-hermes update-pi update-codex
 
+# Pre-flight check: tools, stow wiring, and policy state the recipes depend on (read-only)
+[group('orchestration')]
+doctor:
+    dotfiles-doctor
+
+# Doctor plus slower checks (brew doctor, tscli config decrypt)
+[group('orchestration')]
+doctor-deep:
+    dotfiles-doctor deep
+
 
 # -- Git --
 
@@ -66,44 +77,68 @@ update-submodules:
 # Update Homebrew formula lists
 [group('homebrew')]
 brew-update:
-    # Update Homebrew formula lists
+    #!/usr/bin/env fish
+    if command -v brew >/dev/null 2>&1
     brew update
-    @echo
+    echo
+    else
+    echo "brew not installed; skipping"
+    end
 
 # Upgrade Homebrew packages and casks according to global Brewfile, then upgrade all installed packages
 [group('homebrew')]
 brew-upgrade:
+    #!/usr/bin/env fish
+    # NOTE: message stays in single quotes; fish double quotes would command-substitute
+    if command -v brew >/dev/null 2>&1
     # Install packages missing from Brewfile
     brew bundle --global -v
     # Upgrade all installed packages
     brew upgrade --yes
-    echo "run `just brew-upgrade-greedy` to upgrade all installed packages (including :latest casks and greedy-outdated ones)"
-    @echo
+    echo 'run just brew-upgrade-greedy to upgrade all installed packages (including :latest casks and greedy-outdated ones)'
+    echo
+    else
+    echo "brew not installed; skipping"
+    end
 
 # Upgrade Homebrew packages and casks according to global Brewfile, then upgrade all installed packages (greedy: also refresh :latest casks and greedy-outdated ones)
 [group('homebrew')]
 brew-upgrade-greedy:
+    #!/usr/bin/env fish
+    if command -v brew >/dev/null 2>&1
     # Install packages missing from Brewfile
     brew bundle --global -v
     # Upgrade all installed packages (greedy: also refresh :latest casks and greedy-outdated ones)
     brew upgrade --yes --greedy
-    @echo
+    echo
+    else
+    echo "brew not installed; skipping"
+    end
 
 # Cleanup Homebrew packages and casks according to global Brewfile, then remove unused dependencies and clean up old versions and cache
 [group('homebrew')]
 brew-cleanup:
+    #!/usr/bin/env fish
+    if command -v brew >/dev/null 2>&1
     # Remove packages not in Brewfile
     brew bundle cleanup --global --force
     # Remove unused dependencies
     brew autoremove
     # Clean up old versions and cache
     brew cleanup
-    @echo
+    echo
+    else
+    echo "brew not installed; skipping"
+    end
 
 # Dump current Homebrew packages to global Brewfile, keeping only intentional tools
 [group('homebrew')]
 brew-dump:
     #!/usr/bin/env fish
+    if not command -v brew >/dev/null 2>&1
+    echo "brew not installed; skipping"
+    exit 0
+    end
     set -l brewfile {{ justfile_directory() }}/brew/.Brewfile
     set -l keep /tmp/brewfile-keep-block
     set -l leaves /tmp/brewfile-leaves
@@ -218,17 +253,22 @@ update-man-completions:
 # Update rustup, rust toolchain, and cargo packages
 [group('rust')]
 rust-update:
+    #!/usr/bin/env fish
+    if command -v rustup >/dev/null 2>&1; and command -v cargo >/dev/null 2>&1
     # Keeping rustup up to date
     rustup self update
-    @echo
+    echo
 
     # Keeping rust up to date
     rustup update
-    @echo
+    echo
 
     # Keeping rust packages up to date.
     cargo install-update -a
-    @echo
+    echo
+    else
+    echo "rustup/cargo not installed; skipping"
+    end
 
 # Install cargo packages from crates.txt manifest (for new machine setup)
 [group('rust')]
@@ -398,11 +438,16 @@ update-lazyvim:
 # Update vscode extensions and export list to file
 [group('editor')]
 update-vscode:
+    #!/usr/bin/env fish
+    if command -v code >/dev/null 2>&1
     # Update vscode extensions
     code --update-extensions
     # Export vscode extension list to file
     code --list-extensions > {{ justfile_directory() }}/backups/vscode/vscode-extensions.txt
-    @echo
+    echo
+    else
+    echo "code CLI not installed; skipping"
+    end
 
 # Export vscode extension list to file
 [group('editor')]
@@ -414,9 +459,14 @@ export-vscode-extensions:
 # Update yazi plugins
 [group('editor')]
 update-yazi:
+    #!/usr/bin/env fish
+    if command -v ya >/dev/null 2>&1
     # Update yazi plugins
     ya pkg upgrade
-    @echo
+    echo
+    else
+    echo "ya not installed; skipping"
+    end
 
 
 # -- AI Tools --
@@ -424,72 +474,112 @@ update-yazi:
 # Update claude CLI
 [group('ai')]
 update-claude:
-    # Update claude
+    #!/usr/bin/env fish
+    if command -v claude >/dev/null 2>&1
     claude update
-    @echo
+    echo
+    else
+    echo "claude not installed; skipping"
+    end
 
 # Update DingTalk Workspace CLI (dws)
 [group('ai')]
 update-dws:
-    # Update DingTalk Workspace CLI (dws)
+    #!/usr/bin/env fish
+    if command -v dws >/dev/null 2>&1
     dws upgrade -y
-    @echo
+    echo
+    else
+    echo "dws not installed; skipping"
+    end
 
 # Update Bailian CLI & its plugins
 [group('ai')]
 update-bailian:
-    # Update Bailian CLI
+    #!/usr/bin/env fish
+    if command -v bailian >/dev/null 2>&1
     bailian update
-    @echo
+    echo
+    else
+    echo "bailian not installed; skipping"
+    end
 
 # Update Skillshare CLI
 [group('ai')]
 update-skillshare:
-    # Update Skillshare CLI
+    #!/usr/bin/env fish
+    if command -v skillshare >/dev/null 2>&1
     skillshare upgrade --force
-    @echo
+    echo
+    else
+    echo "skillshare not installed; skipping"
+    end
 
 # Update CodeBuddy CLI
 [group('ai')]
 update-codebuddy:
-    # Update CodeBuddy CLI
+    #!/usr/bin/env fish
+    if command -v codebuddy >/dev/null 2>&1
     codebuddy update
-    @echo
+    echo
+    else
+    echo "codebuddy not installed; skipping"
+    end
 
 # Update Grok Build CLI (native updater; also self-downloads in the background, applied on restart)
 [group('ai')]
 update-grok:
-    # Update Grok Build CLI
+    #!/usr/bin/env fish
+    if command -v grok >/dev/null 2>&1
     grok update
-    @echo
+    echo
+    else
+    echo "grok not installed; skipping"
+    end
 
 # Update PraisonAI CLI (delegates internally to uv/pipx/pip depending on install channel)
 [group('ai')]
 update-praisonai:
-    # Update PraisonAI CLI
+    #!/usr/bin/env fish
+    if command -v praisonai >/dev/null 2>&1
     praisonai upgrade
-    @echo
+    echo
+    else
+    echo "praisonai not installed; skipping"
+    end
 
 # Update Hermes Agent (snapshots config, pulls update, validates syntax with rollback)
 [group('ai')]
 update-hermes:
-    # Update Hermes Agent
+    #!/usr/bin/env fish
+    if command -v hermes >/dev/null 2>&1
     hermes update
-    @echo
+    echo
+    else
+    echo "hermes not installed; skipping"
+    end
 
 # Update pi CLI, extensions, and model catalogs
 [group('ai')]
 update-pi:
-    # Update pi CLI (self + extensions + catalogs)
+    #!/usr/bin/env fish
+    if command -v pi >/dev/null 2>&1
     pi update --all
-    @echo
+    echo
+    else
+    echo "pi not installed; skipping"
+    end
 
 # Update Codex CLI (delegates to `brew upgrade --cask codex` when installed via Homebrew)
 [group('ai')]
 update-codex:
-    # Update Codex CLI
+    #!/usr/bin/env fish
+    if command -v codex >/dev/null 2>&1
     codex update
-    @echo
+    echo
+    else
+    echo "codex not installed; skipping"
+    end
 
 
 # -- Embedded (ESP32) --
@@ -530,8 +620,12 @@ update-apps:
     #!/usr/bin/env fish
     # Checking outdated applications from AppStore
     if test (uname) = Darwin
+    if command -v mas >/dev/null 2>&1
     mas outdated || true
     mas upgrade || echo "mas upgrade failed or nothing to update"
+    else
+    echo "mas not installed; skipping"
+    end
     else
     echo "App Store updates are macOS-only; skipping"
     end
@@ -542,10 +636,15 @@ update-apps:
 # Update asdf plugin repositories and check tool versions
 [group('dev')]
 update-asdf:
+    #!/usr/bin/env fish
+    if command -v asdf >/dev/null 2>&1
     # Updating asdf plugin repositories
     asdf plugin update --all
     {{ justfile_directory() }}/asdf/check-tools-version.nu
-    @echo
+    echo
+    else
+    echo "asdf not installed; skipping"
+    end
 
 # Upgrade asdf runtimes: check, install, promote (asdf set -u), prune old versions after confirmation
 [group('dev')]
@@ -556,9 +655,14 @@ asdf-upgrade:
 # Update R packages (without prompting)
 [group('dev')]
 update-r-packages:
+    #!/usr/bin/env fish
+    if command -v Rscript >/dev/null 2>&1
     # Updating R packages
     Rscript -e 'update.packages(ask = FALSE)'
-    @echo
+    echo
+    else
+    echo "Rscript not installed; skipping"
+    end
 
 
 # -- Maintenance --

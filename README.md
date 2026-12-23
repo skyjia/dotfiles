@@ -190,6 +190,8 @@ just update-apps        # Check outdated App Store apps (mas)
 just update-editors     # Update nvim (AstroNvim + LazyVim), vscode, yazi
 just update-dev         # Update R packages, asdf plugins, rust toolchain
 just update-ai          # Update dws, bailian, claude, codebuddy, skillshare, grok, praisonai, hermes, pi, and codex CLI tools
+just doctor             # Read-only health check: recipe tools, stow wiring, policy state
+just doctor-deep        # Doctor + slower checks (brew doctor, tscli config decrypt)
 ```
 
 ### Cargo Package Management

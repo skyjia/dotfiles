@@ -19,7 +19,10 @@ overlaps it; keep both in sync when a maintenance rule changes.
 **Never use plain bash/sh.** The justfile is configured to use `fish` shell.
 
 Run `just --list` for the task list; every recipe carries a doc comment and
-`just <recipe> --dry-run` shows exactly what it will run.
+`just <recipe> --dry-run` shows exactly what it will run. `just doctor` is a read-only
+pre-flight check of the tools, stow wiring, and policy state the recipes depend on
+(`scripts/dotfiles-doctor`; `just doctor-deep` adds the slower probes). All `update-*`
+recipes guard their tool with `command -v` and print a skip line instead of failing.
 
 ### Editor Updates
 
