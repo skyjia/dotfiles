@@ -31,6 +31,11 @@
 - **命名规范**：`<SOURCE>_<PURPOSE>_CACHE_<TTL\|VALUE\|TIME>`
   - 例：`BREW_GOLANG_CACHE_TTL`、`SCUTIL_PROXY_CACHE_VALUE`、`SCUTIL_PROXY_CACHE_TIME`
 - **`set -g` vs `set -U`**：`-g` 仅当前 session，`-U` 跨 session 持久化；缓存应统一用 `-U`
+- **`set -l` 是块作用域，不是函数作用域**：变量在 `if`/`for`/`begin` 块结束时即销毁。
+  要在块外使用（含块内各分支各自赋值、块后统一读取的模式）就用裸 `set`；跨函数共享用
+  `set -g`。真实踩坑：`dotfiles-doctor` 的颜色变量在 `if isatty 1` 里 `set -l`，
+  有 TTY 反而全空无色；计数器在函数里累加顶层 `set -l` 变量，结果恒为 0——两者都是这条规则。
+  最小复现：`fish -c 'if true; set -l X hello; end; echo [$X]'` → 空
 
 ---
 

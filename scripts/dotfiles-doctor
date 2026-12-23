@@ -18,11 +18,12 @@ set -g n_fail 0
 set -g n_warn 0
 
 if isatty 1
-    set -l C_OK (set_color green)
-    set -l C_FAIL (set_color red)
-    set -l C_WARN (set_color yellow)
-    set -l C_HEAD (set_color brblue)
-    set -l C_OFF (set_color normal)
+    # no -l: fish block scope would drop these when the if ends
+    set C_OK (set_color green)
+    set C_FAIL (set_color red)
+    set C_WARN (set_color yellow)
+    set C_HEAD (set_color brblue)
+    set C_OFF (set_color normal)
 else
     set C_OK ""
     set C_FAIL ""
