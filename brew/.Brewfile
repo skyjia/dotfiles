@@ -153,8 +153,6 @@ brew "python-yq"
 brew "rename"
 # Utility that provides fast incremental file transfer
 brew "rsync"
-# 7-Zip is a file archiver with a high compression ratio
-brew "sevenzip"
 # Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
 # Sync skills across AI CLI tools
@@ -215,8 +213,8 @@ cask "basictex"
 cask "blockbench"
 # E-books management software
 cask "calibre"
-# Configuration manager for Claude Code, Codex, Gemini CLI, OpenCode and OpenClaw
-cask "farion1231/ccswitch/cc-switch", trusted: true
+# Configuration manager for AI coding agents
+cask "cc-switch"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
 # Streamdeck extension and emulation software
@@ -249,8 +247,6 @@ cask "gqrx"
 cask "hammerspoon"
 # Hex editor focussing on speed
 cask "hex-fiend"
-# Hex editor for reverse engineers
-cask "imhex"
 # Menu bar manager
 cask "jordanbaird-ice"
 # Open-source keystroke visualiser
