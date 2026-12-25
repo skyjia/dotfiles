@@ -10,5 +10,5 @@ hash = "aef55ec001a4bed3321a1d944cc85dcc"
 
 [[flavor.deps]]
 use = "AdithyanA2005/nord"
-rev = "5bafa82"
-hash = "5b64f098ab4b867de90561685c8f9b32"
+rev = "c2440fb"
+hash = "7e3d451a9b488b6d2595da76e732e4b"
