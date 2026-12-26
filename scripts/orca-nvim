@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Orca "Open in app" action: edit TARGET (file or directory) in nvim
+# inside a new Orca terminal, placed in the worktree that owns TARGET.
+#
+# This runs in Orca's own process context (a custom openInApplications
+# entry is spawned with the app's minimal env, PATH=/usr/bin:/bin:/usr/sbin:/sbin),
+# so nothing on the user's shell PATH is guaranteed here.
+TARGET="${1:-.}"
+
+# Resolve the Orca CLI: env hint -> PATH names -> macOS bundle location.
+CLI=""
+for c in "$ORCA_CLI_COMMAND" orca orca-ide /Applications/Orca.app/Contents/Resources/bin/orca; do
+  [ -n "$c" ] || continue
+  found="$(command -v "$c" 2>/dev/null)" || continue
+  [ -n "$found" ] && { CLI="$found"; break; }
+done
+[ -n "$CLI" ] || { echo "orca-nvim: Orca CLI not found (set ORCA_CLI_COMMAND or install Orca)" >&2; exit 1; }
+
+# --worktree path: only resolves a registered worktree ROOT, never a nested
+# directory; map any directory to its owning worktree via `worktree current`
+# run from there (its plain output starts with "id: <selector>").
+if [ -d "$TARGET" ]; then
+  WORKDIR="$TARGET"
+  TITLE="nvim: $(basename "$TARGET")"
+  CMD="cd \"$WORKDIR\" && nvim ."
+else
+  WORKDIR="$(dirname "$TARGET")"
+  TITLE="nvim: $(basename "$TARGET")"
+  CMD="cd \"$WORKDIR\" && nvim \"$TARGET\""
+fi
+WT="$(cd "$WORKDIR" 2>/dev/null && "$CLI" worktree current 2>/dev/null | sed -n '1{s/^id: //;p;}')"
+[ -n "$WT" ] || { echo "orca-nvim: not inside an Orca workspace: $WORKDIR" >&2; exit 1; }
+
+# Terminal opens at the worktree root, hence the cd in CMD; --focus switches
+# to the new tab (create shows it in the background without it).
+"$CLI" terminal create --worktree "$WT" --title "$TITLE" --command "$CMD" --focus
